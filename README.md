@@ -1,34 +1,34 @@
 # Uniform Decidability of the Nondeterministic Rabin–Mostowski Parity Index Problem for Regular Languages of Infinite Trees
 
 Qian Peng and Peiwei Wu  
-December 29, 2026 · v1.0.2
+December 29, 2026 · v1.0.3
 
 Corresponding author — Qian Peng, [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)
 
 [Read the paper](main.pdf) · [LaTeX source](main.tex) · [Finite checks](verify.py) · [Citation metadata](CITATION.cff)
 
-[Zenodo record for all versions](https://doi.org/10.5281/zenodo.25755157)
+[Zenodo concept DOI for all versions](https://doi.org/10.5281/zenodo.25755157)
 
 ## Result
 
 Given a finite parity or Rabin tree automaton and an interval of priorities, the paper gives a single algorithm deciding whether some nondeterministic parity tree automaton using only those priorities recognizes the same language. The state space of a possible witness is unrestricted. Acceptance uses the largest recurrent priority on each branch.
 
-The central question is whether one counter bound works for every tree in the language. Sections 2–3 construct increasing approximations. Theorem 4 in Sections 4–5 bounds the number of copies needed to refute acceptance after a change of counter bound. Lemma 5 in Section 6 gives a direct, self-contained proof that it is decidable whether every outcome of a strategy admits an accepting word run at a common cost bound (a decision statement specializing Colcombet's 2013 Proposition 7.42 on finite domination games, while Theorem 4 supplies the tree-to-game response-width bound). Section 7 combines these two results. The conclusion concerns nondeterministic output.
+The central question is whether one counter bound works for every tree in the language. Sections 2–3 construct increasing approximations. Theorem 4 bounds the number of copies needed to refute acceptance after reducing the counter cap. Lemma 5 decides whether one bound and one strategy suffice in a finite word game. Each outcome may have its own accepting run. The statement specializes Colcombet’s result on finite domination games (2013, Proposition 7.42). Section 6 gives a direct proof, and Section 7 applies it to the tree problem.
 
-## Lean 4 formalization, stage 1
+## Lean 4 formalization, stage 2
 
-Four of the five numbered results are proved in context. Lemmas 1 and 2 and Corollary 3 use the fixed presentation and its guides where required. Theorem 4 covers the full term syntax with a different computable copy bound. Lemma 5 and the unnumbered main theorem are partial. The executable index test handles finite parity inputs with nonempty directions and an odd singleton target [b,b]. It returns a one-state witness with no transitions exactly when the input language is empty.
+The development proves all five numbered statements and the main theorem. In `Parity/Uniform.lean`, `Parity.Pipeline.finite_input` covers finite parity or Rabin transition tables, a variable positive number of directions and every pair of natural endpoints i ≤ j. Missing and repeated rows are allowed. The decision and construction procedures succeed exactly when the language is feasible. Every returned table uses only priorities in the interval and recognizes the original language. The construction of a guidable presentation is part of the proof.
 
-The checked word arguments concern summaries and paths under explicit block hypotheses. The stage machine, online policy and uniform strategy argument still need formal proofs. On the tree side the remaining steps include preparing a guidable input, compiling the word test, deriving an online strategy from the branch condition, and implementing general inclusion and witness search.
+Theorem 4 uses alternative computable copy and cap bounds. For Lemma 5 a direct parity test detects recurrent returns. After a positive decision, the constructor searches encodings of finite tables by testing the lower priority bound and both language inclusions. Section 7 instead tests successive approximants. The general procedures have universal correctness proofs. Their practical runtime has not been benchmarked. The computed examples cover the odd singleton special case.
 
-Place the separate archive beside this file. From this directory, extract into a new directory named `bundle` and check against the manuscript using Python 3.12 or later with LZMA support.
+Place the separate archive beside this file. From this directory, extract it into a new directory named `bundle` and check it against the manuscript with Python 3.12 or later and LZMA support.
 
 ~~~sh
-python3 -m tarfile --filter data -e Parity-lean4-stage1-v102.tar.gz bundle
+python3 -m tarfile --filter data -e Parity-lean4-e2e-v103.tar.gz bundle
 python3 -B -W error bundle/verify_artifact.py main.tex
 ~~~
 
-The archive contains the bundle files at its root. The offline check verifies hashes and recorded evidence for either manuscript revision. It does not run a proof assistant. See `bundle/SCOPE.md` for hypotheses and `bundle/README.md` for replay instructions.
+The archive contains the bundle files at its root. The offline check verifies file hashes, recorded evidence and the statement map for the exact sources of v1.0.1, v1.0.2 and v1.0.3. The original replay used v1.0.1. The theorem statements and proofs are unchanged. See `bundle/SCOPE.md` for hypotheses and `bundle/README.md` for independent replay instructions.
 
 ## Reproduce the finite checks
 
@@ -61,7 +61,7 @@ shasum -a 256 -c SHA256SUMS.txt
 The paper has a self-contained bibliography. Rebuild it with Tectonic using the following command. For reproducibility the build fixes the timestamp at midnight UTC on the date of the manuscript. Use the same Tectonic installation, fonts and TeX bundle.
 
 ~~~sh
-SOURCE_DATE_EPOCH=1798502400 tectonic main.tex
+SOURCE_DATE_EPOCH=1798502400 tectonic -X compile main.tex
 ~~~
 
 ## Citation
