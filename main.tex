@@ -25,7 +25,7 @@
 \title{Uniform Decidability of the Nondeterministic\\
 Rabin--Mostowski Parity Index Problem\\
 for Regular Languages of Infinite Trees}
-\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
 \date{December 29, 2026}
 
 \begin{document}
@@ -604,12 +604,16 @@ Conversely assume $I_n$ and set $N=F_M(W,n)$. Suppose a tree in $L$ lies outside
 We have shown $D_n\Rightarrow I_n\Rightarrow D_{F_M(W,n)}$. Existential quantification and Corollary~\ref{cor:approx} give the assertion. All alphabets, monoids, ideal classes, regular tests and finite parity games are obtained effectively from the input. The ordinals in Section~\ref{sec:even} occur only in the existence proof for the response graphs. The algorithm needs neither these ranks nor the size of a hypothetical target. After a positive decision, testing regular inclusion for successive $A_n$ terminates and yields an equivalent target automaton.
 \end{proof}
 
-\newpage
 \paragraph{Scope of the accompanying computations.}
 The accompanying Python program checks finite examples of the interval count, capped monitors, prescribed choices on paired cycles, retention of adjacent indices, rank transfers, profile multiplication and the minimum-count obstruction. Its rank tests assume the local guarantees, and its matrix tests omit priorities and use sparse multipliers for the class comparison. The uniform bounds, well-founded induction and correctness of the decision procedure are proved above. The program does not implement the full decision procedure.
 
+\subsection*{Formalization}
+The first stage of the Lean 4 formalization proves Lemmas~1 and~2 and Corollary~3 in the setting of a fixed guidable presentation, with the guide explicit where needed. It also proves Theorem~4 for the stated term syntax, using a different computable bound on the number of copies.
+
+Lemma~5 and the main theorem are only partially formalized. The checked results include the profile algebra, a factorization bound within one ideal class, and the passage between runs and loops under explicit block hypotheses. The stage updates, online choices, determinization and extraction of a finite strategy with a common bound remain to be verified. For the tree reduction, a branch chosen after seeing the whole labelling still has to be replaced by an online Inspector strategy at a fixed cap. The word test must also be compiled. Effective conversion of Rabin inputs, complementation, construction of the guidable presentation, inclusion testing and the general witness search remain outside the formalization. The executable index test covers only finite parity inputs with a nonempty direction set and a singleton interval $[b,b]$ with $b$ odd.
+
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begingroup
 \small
@@ -624,7 +628,7 @@ In \emph{ICALP 2009}, Part II, LNCS 5556, pp.~139--150. Springer, 2009.
 
 \bibitem{ColHab}
 T.~Colcombet.
-\emph{Fonctions r\'eguli\`eres de co\^ut}.
+\href{https://www.irif.fr/~colcombe/Publications/habilitation-colcombet_v1.1.pdf}{\emph{Fonctions r\'eguli\`eres de co\^ut}}.
 Habilitation \`a diriger des recherches, Universit\'e Paris Diderot -- Paris~7, 2013.
 
 \bibitem{CKLV}
@@ -659,8 +663,8 @@ In \emph{ICALP 2025}, LIPIcs 334, pp.~160:1--160:19. Schloss Dagstuhl, 2025.
 
 \bibitem{Loding}
 C.~L\"oding.
-\emph{Logic and Automata over Infinite Trees}.
-Lecture notes, RWTH Aachen University, 2020.
+\href{https://www.lics.rwth-aachen.de/global/show_document.asp?id=aaaaaaaaabcqdrw}{\emph{Logic and Automata over Infinite Trees}}.
+Habilitation thesis, RWTH Aachen University, 2009.
 
 \bibitem{Mostowski}
 A.~W. Mostowski.
