@@ -37,7 +37,7 @@ Given a regular language of infinite trees and a finite interval of priorities, 
 
 \section{Introduction}
 
-Suppose a language of infinite trees is given by a parity automaton with many priorities. Can a nondeterministic B\"uchi automaton recognize the same language? More generally, which priority intervals suffice if we may use arbitrarily many states? This is the nondeterministic Rabin--Mostowski index problem. Rabin's work established the connection between tree automata and monadic second-order decidability~\cite{Rabin}. Mostowski's standard form~\cite{Mostowski} provides the priority parameter studied here.
+Suppose a language of infinite trees is given by a parity automaton with many priorities. Can a nondeterministic B\"uchi automaton recognize the same language? More generally, which priority intervals suffice if we may use arbitrarily many states? This is the nondeterministic Rabin--Mostowski index problem. Rabin's work established the connection between tree automata and monadic second-order decidability~\cite{Rabin}. Mostowski's standard form~\cite{Mostowski} provides the priority parameter studied here. In Mostowski's original standard form each priority is assigned to at most one state, whereas in the modern index problem arbitrarily many states may share each priority in the target interval (see~\cite[\S5.1]{Loding}).
 
 For $J=[i,j]\cap\N$ we call a language \emph{$J$-feasible} if a nondeterministic parity tree automaton using only priorities in $J$ recognizes it. We use the convention that the largest priority occurring infinitely often must be even. Thus $[1,2]$ gives B\"uchi acceptance and $[0,1]$ gives co-B\"uchi acceptance.
 
@@ -66,7 +66,7 @@ Finite response tables allow us to replace a tree of counter histories by a game
 \[
                  D_n\ \Longrightarrow\ I_n\ \Longrightarrow\ D_{F(n)}
 \]
-with an effective $F(n)\ge n$. The run may depend on the entire word. Lemma~\ref{lem:word} decides $\exists n\, I_n$ while preserving this information order. We use Simon's factorization forest theorem~\cite{Simon} to control the costs of arbitrarily long products in certain classes of a finite monoid. We prove the requisite stabilization properties directly, in the setting of regular cost functions~\cite{Col}. Section~\ref{sec:algorithm} constructs the arena and proves the two implications.
+with an effective $F(n)\ge n$. The run may depend on the entire word. Lemma~\ref{lem:word} decides $\exists n\, I_n$ while preserving this information order. We use Simon's factorization forest theorem~\cite{Simon} to control the costs of arbitrarily long products in certain classes of a finite monoid. The decision statement of Lemma~\ref{lem:word} is a special case of Colcombet's decidability theorem for finite domination games with regular cost objectives~\cite[Proposition~7.42]{ColHab}, while the general tree index question remained open there as~\cite[Conjecture~9.9]{ColHab}. In Section~\ref{sec:word} we give a direct, self-contained proof in the setting of regular cost functions~\cite{Col} that avoids the unpublished history-determinization assertion invoked in~\cite{ColHab}; Theorem~\ref{thm:width} supplies the simultaneous response-width bound needed to pass from trees to this finite game. Section~\ref{sec:algorithm} constructs the arena and proves the two implications.
 
 \section{Guidance and simultaneous pumping}\label{sec:guided}
 
@@ -428,7 +428,7 @@ The control factor is applied once at the term, since the width induction for th
 
 \section{Deciding a common cost bound in a word game}\label{sec:word}
 
-The player choosing directions sees the tables one at a time. A path through them may depend on the whole branch. To see the difference, consider an automaton that must guess on the first letter whether the opponent will play $a$ or $b$ next. It accepts exactly on a correct guess. Each possible word admits a run of cost zero, yet no online choice of the first transition suffices. We will make only choices of finite summaries online.
+The player choosing directions sees the tables one at a time. A path through them may depend on the whole branch. To see the difference, consider an automaton that must guess on the first letter whether the opponent will play $a$ or $b$ next. It accepts exactly on a correct guess. Each possible word admits a run of cost zero, yet no online choice of the first transition suffices. We will make only choices of finite summaries online. The decision statement below specializes Colcombet's Proposition~7.42 on finite domination games~\cite{ColHab} (taking the minimizing cost to be the least cost of an accepting run, or $\infty$ if no run accepts, and the maximizing cost identically $\infty$); the proof below proceeds directly via finite summaries.
 
 \begin{lemma}\label{lem:word}
 Let a finite turn-based game produce an infinite word, and let a nondeterministic finite word automaton have a parity condition and finitely many increment/reset counters. They start at zero and do not guard transitions. The cost of a run is the supremum of all counter values, or zero if there are no counters. It is decidable whether
@@ -622,6 +622,11 @@ T.~Colcombet.
 \doi{10.1007/978-3-642-02930-1_12}{The theory of stabilisation monoids and regular cost functions}.
 In \emph{ICALP 2009}, Part II, LNCS 5556, pp.~139--150. Springer, 2009.
 
+\bibitem{ColHab}
+T.~Colcombet.
+\emph{Fonctions r\'eguli\`eres de co\^ut}.
+Habilitation \`a diriger des recherches, Universit\'e Paris Diderot -- Paris~7, 2013.
+
 \bibitem{CKLV}
 T.~Colcombet, D.~Kuperberg, C.~L\"oding and M.~Vanden Boom.
 \doi{10.4230/LIPIcs.CSL.2013.215}{Deciding the weak definability of B\"uchi definable tree languages}.
@@ -651,6 +656,11 @@ In \emph{ICALP 2015}, Part II, LNCS 9135, pp.~197--208. Springer, 2015.
 O.~Idir and K.~Lehtinen.
 \doi{10.4230/LIPIcs.ICALP.2025.160}{Using games and universal trees to characterise the nondeterministic index of tree languages}.
 In \emph{ICALP 2025}, LIPIcs 334, pp.~160:1--160:19. Schloss Dagstuhl, 2025.
+
+\bibitem{Loding}
+C.~L\"oding.
+\emph{Logic and Automata over Infinite Trees}.
+Lecture notes, RWTH Aachen University, 2020.
 
 \bibitem{Mostowski}
 A.~W. Mostowski.

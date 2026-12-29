@@ -10,7 +10,7 @@ Corresponding author — Qian Peng, [qianpeng@student.unimelb.edu.au](mailto:qia
 
 Given a finite parity or Rabin tree automaton and an interval of priorities, the paper gives a single algorithm deciding whether some nondeterministic parity tree automaton using only those priorities recognizes the same language. The state space of a possible witness is unrestricted. Acceptance uses the largest recurrent priority on each branch.
 
-The central question is whether one counter bound works for every tree in the language. Sections 2–3 construct increasing approximations. Theorem 4 in Sections 4–5 bounds the number of copies needed to refute acceptance after a change of counter bound. Lemma 5 in Section 6 decides whether every outcome of a strategy admits an accepting word run at a common cost bound. Section 7 combines these two results. The conclusion concerns nondeterministic output.
+The central question is whether one counter bound works for every tree in the language. Sections 2–3 construct increasing approximations. Theorem 4 in Sections 4–5 bounds the number of copies needed to refute acceptance after a change of counter bound. Lemma 5 in Section 6 gives a direct, self-contained proof that it is decidable whether every outcome of a strategy admits an accepting word run at a common cost bound (a decision statement specializing Colcombet's 2013 Proposition 7.42 on finite domination games, while Theorem 4 supplies the tree-to-game response-width bound). Section 7 combines these two results. The conclusion concerns nondeterministic output.
 
 ## Reproduce the finite checks
 
