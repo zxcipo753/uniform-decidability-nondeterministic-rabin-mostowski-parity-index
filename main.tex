@@ -1,0 +1,697 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=26mm,bottom=28mm,footskip=13mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage{unicode-math}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{
+  pdftitle={Uniform Decidability of the Nondeterministic Rabin--Mostowski Parity Index Problem for Regular Languages of Infinite Trees},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Automata on infinite trees and games with counters}}
+\newtheorem*{mainthm}{Main theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\prodof}{\operatorname{prod}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt,parsep=0pt}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\title{Uniform Decidability of the Nondeterministic\\
+Rabin--Mostowski Parity Index Problem\\
+for Regular Languages of Infinite Trees}
+\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given a regular language of infinite trees and a finite interval of priorities, we decide whether a nondeterministic parity tree automaton with priorities in that interval recognizes the language. The algorithm is uniform in the input automaton and both endpoints. Starting from a guidable presentation, we construct a sequence of approximating automata with nested counters. Feasibility means that one counter bound suffices to accept every tree in the language. We prove that if acceptance can be refuted at a sufficiently large bound, then at a prescribed smaller bound the refuting player needs only a computable number of copies per position, independent of both bounds. This reduces the remaining quantifier to a finite game on words in which each outcome may have its own accepting run. A construction with finite monoids and factorization forests decides whether one cost bound suffices for all outcomes.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a language of infinite trees is given by a parity automaton with many priorities. Can a nondeterministic B\"uchi automaton recognize the same language? More generally, which priority intervals suffice if we may use arbitrarily many states? This is the nondeterministic Rabin--Mostowski index problem. Rabin's work established the connection between tree automata and monadic second-order decidability~\cite{Rabin}. Mostowski's standard form~\cite{Mostowski} provides the priority parameter studied here.
+
+For $J=[i,j]\cap\N$ we call a language \emph{$J$-feasible} if a nondeterministic parity tree automaton using only priorities in $J$ recognizes it. We use the convention that the largest priority occurring infinitely often must be even. Thus $[1,2]$ gives B\"uchi acceptance and $[0,1]$ gives co-B\"uchi acceptance.
+
+\begin{mainthm}
+There is a single algorithm that, given a finite parity or Rabin tree automaton for a regular language $L$ of full infinite trees and natural numbers $i\le j$, decides whether $L$ is $[i,j]$-feasible. The algorithm also applies when the finite nonempty set of directions is part of the input. On a positive instance one can effectively construct a witnessing automaton.
+\end{mainthm}
+
+\newpage
+\subsection{Where the uniform bound enters}
+
+For deterministic inputs, Niwi\'nski and Walukiewicz~\cite{NW} computed the nondeterministic index. Facchini, Murlak and Skrzypczak~\cite[Theorem~1.2]{FMS} extended the decidability result to languages of game automata. We allow an arbitrary regular input language. Our target is always nondeterministic. The index with alternating output is a separate question.
+
+Colcombet and L\"oding~\cite[Theorems~1 and~2]{CL} introduced guidable presentations and reduced general feasibility to uniform universality of distance-parity automata. A guide translates accepting runs of a hypothetical target automaton into accepting runs of a fixed presentation of $L$. Their simultaneous pumping lemma controls how often two conflicting maximal priorities can occur together. This leads to approximations with a numerical bound. The remaining question is whether \emph{a single bound} works on every tree in $L$.
+
+Colcombet, Kuperberg, L\"oding and Vanden Boom~\cite{CKLV} used comparisons of cost functions to decide, in particular, nondeterministic co-B\"uchi definability for arbitrary regular input. Their comparison theorem restricts the types of cost functions that may be compared, so the general reduction still leaves the bound to be decided. Niwi\'nski and Skrzypczak~\cite[Theorem~12]{NS} decided feasibility among \emph{guidable} output automata. Their examples show that imposing guidability on the output can change the answer. We impose it only on the presentation from which we start.
+
+Idir and Lehtinen~\cite[Theorem~1]{IL} characterized feasibility for a general interval by a family of games on a guidable input. Their parameter $n$ must work simultaneously for all trees. Their attractor decomposition and universal tree characterizations for $[1,2j]$ also retain an existential bound. Our algorithm decides the bound question for a family of monitors constructed below. The proof below is independent of these characterizations.
+
+\subsection{Structure of the proof}
+
+Sections~\ref{sec:guided} and~\ref{sec:monitor} construct automata $A_n$ with the target priorities and $L(A_n)\subseteq L$. Write $D_n$ for the inclusion $L\subseteq L(A_n)$. A hypothetical target automaton implies some $D_n$, with a bound depending on its unknown size. Testing $D_0,D_1,\ldots$ therefore suffices to find a witness on positive instances. It gives no stopping rule on negative instances. Even a finite table of correct answers for each fixed input size would leave open how to compute the tables as the size varies.
+
+The key step is to look at a tree that \emph{fails} an inclusion. In the acceptance game, the player choosing a branch can see the counter history. We show in Theorem~\ref{thm:width} that, after decreasing the allowed bound, this player can respond using a fixed number of copies of each ordinary position. The number is computable before either bound is known. The proof uses a voluntary tick that starts an entire subcomputation afresh. At an even restart we also induct on the number of positions at a node, allowing new histories to enter at any depth. This is a special property of the monitors. General trade-offs between memory and bounds in counter games face obstructions even on restricted arenas~\cite{FHKS}.
+
+Finite response tables allow us to replace a tree of counter histories by a game in which only one branch is read. Let $I_n$ say that the player inspecting the branch can force a word admitting an accepting run of cost at most $n$. For one fixed finite arena we will prove
+\[
+                 D_n\ \Longrightarrow\ I_n\ \Longrightarrow\ D_{F(n)}
+\]
+with an effective $F(n)\ge n$. The run may depend on the entire word. Lemma~\ref{lem:word} decides $\exists n\, I_n$ while preserving this information order. We use Simon's factorization forest theorem~\cite{Simon} to control the costs of arbitrarily long products in certain classes of a finite monoid. We prove the requisite stabilization properties directly, in the setting of regular cost functions~\cite{Col}. Section~\ref{sec:algorithm} constructs the arena and proves the two implications.
+
+\section{Guidance and simultaneous pumping}\label{sec:guided}
+
+\subsection{Conventions}
+
+Fix a finite alphabet $\Sigma$ and a finite nonempty set $\Delta$ of directions. A tree is a map $\Delta^*\to\Sigma$. One may take $\Delta=\{0,1\}$, or supply $\Delta$ as part of the input. A transition $(q,a,(q_\delta)_{\delta\in\Delta})$ assigns one successor state to each child. A run starts at the initial state and chooses one transition at every node, consistent with its state and label. It accepts if every branch satisfies the path condition. A tree belongs to the language if it has an accepting run.
+
+We allow missing transitions. A priority emitted on a transition can be stored in every successor state, with any allowed priority at the root. This only prepends one priority on each path. Translating priorities by an even integer preserves acceptance whenever the resulting priorities are nonnegative. For the minimum convention reflect priorities by $p\mapsto 2m-p$ for sufficiently large $m$, reversing the endpoints of the target interval as well.
+
+An empty interval cannot label a required initial state. Under a totality requirement a singleton even interval tests universality and a singleton odd interval tests emptiness. For partial transitions an all-even automaton may have no run on some trees. The argument below covers this case. When both parities are available, a rejecting sink makes an automaton total within its interval.
+
+\subsection{A fixed presentation and its guides}
+
+We recall the construction of Colcombet and L\"oding~\cite[Theorem~1]{CL}, also described in~\cite[Theorem~1 and Lemma~3]{NS}. We need the direction of the simulation and the information used by a guide. We use effective complementation of regular tree languages~\cite{Rabin} and deterministic parity recognition of $\omega$-regular word conditions~\cite{Piterman}. In particular, a deterministic word monitor along each path converts a Rabin condition into parity. Take a nondeterministic parity tree automaton $D$ for the complement of $L$.
+
+At a node labelled $a$, a \emph{selector} assigns a direction to every $D$-transition on $a$. On a path of triples (label, selector, direction), consider the following word condition. There exists a coherent sequence of $D$-transitions starting in the initial state, taking the successor in the recorded direction at each step, such that the selector prescribes that direction for the offered transition and the state sequence accepts. Determinize and complement this word test. Let $A$ guess a selector at each node and propagate the resulting deterministic monitor to its children.
+
+In the acceptance game of $D$ on a fixed tree, one player offers transitions and the other chooses directions. A player unable to move loses. Positional determinacy for parity games, including infinite arenas~\cite{EJ,Zielonka}, gives selectors refuting every attempted run whenever $D$ rejects. Conversely, if $D$ had an accepting run, following the guessed selectors through that run would contradict acceptance by $A$. Thus $L(A)=L$. We may complete $A$ with a rejecting sink at this point.
+
+Now let $B$ be any nondeterministic parity tree automaton with $L(B)\subseteq L$. In a finite game one player offers a letter and transitions of both $B$ and $D$ on it. The opponent chooses a direction, updating both states. A strategy forcing acceptance of both projections would unfold into a common accepted tree, since a history of directions determines a node. Disjointness therefore gives the direction player a winning strategy. Rejection in either projection is a Rabin condition. Indeed, for some projection and some odd $h$, the priority $h$ must occur infinitely often and higher priorities only finitely often. The Rabin player has a positional winning strategy~\cite{Zielonka}.
+
+The position where a direction is chosen retains both offers, including their source states. Fixing the $B$-transition makes the positional reply a selector on $D$-transitions. Complete unreachable offers arbitrarily. On an accepting $B$-run these selectors exclude any accepting coherent $D$-path, so they generate an accepting $A$-run. Thus $A$ is fixed before $B$ is known. Once the guide for $B$ is fixed, replaying a $B$-transition from the same paired states reproduces the guided transition.
+
+\subsection{A count of disjoint intervals}
+
+Use state priorities $p$ in $A$ and $t$ in $B$ on a paired accepting run, and set $s=|Q_A||Q_B|$. The next observation is the counting consequence of the simultaneous pumping argument of Colcombet and L\"oding~\cite[Lemma~2]{CL}.
+
+\begin{lemma}\label{lem:pump}
+Let $h$ be odd and $d$ even. On a path interval where $p\le h$ and $t\le d$, at most $s$ pairwise disjoint nonempty subintervals can each contain both an occurrence of $p=h$ and an occurrence of $t=d$.
+\end{lemma}
+
+\begin{proof}
+Order $s+1$ such subintervals along the path. Two starting nodes have the same paired states. The half-open segment from the first start to the second contains the entire earlier subinterval. Repeat its tree context forever, copying the input and the $B$-run on all side subtrees. A branch leaving the repeated path has an accepting suffix. On the repeated path the largest recurrent $B$-priority is $d$, so the new $B$-run accepts. The guide reproduces the $A$-states on every repetition. Their largest recurrent priority there is $h$, contradicting acceptance of the guided run.
+\end{proof}
+
+The distances between events can be unbounded. The count measures only how often a complete pair can be collected before a ceiling is exceeded.
+
+\section{Approximants with nested restarts}\label{sec:monitor}
+
+A monitor reads the source priorities and emits target priorities, one symbol per node. We need two ways of abandoning a partial computation. An event of a specified priority may restart the body at the next node. A voluntary \emph{tick} can instead discard the body just before the present symbol is read. This second operation costs one unit and will let us compare a used body with a fresh one at a nearby count.
+
+\subsection{Syntax and names of moves}
+
+The terms below have finite control. A common cap $n\in\N$, with $0\in\N$, limits each counter separately. Each syntactic occurrence has its own address, even when two subexpressions are identical.
+
+\begin{enumerate}
+\item A leaf is either empty or a one-symbol instruction. The latter consumes a permitted symbol, emits a prescribed priority and stops.
+\item $T+U$ chooses a summand on its first move and stays in that summand.
+\item $C(T)$ runs $T$. Before any consumption it may tick once at this occurrence, incrementing its count and starting a fresh $T$ on the \emph{same} symbol. The tick must be followed by a consuming body move in that step. It is available even if the current body has stopped. At most $n$ ticks are allowed in one invocation.
+\item $R_e(T)$ runs $T$ or takes an enabled consuming restart action, emitting $e$ and installing a fresh $T$ for the next node. The finite set of restart actions can depend on the input. Their priority $e$ dominates all body priorities, allowing equality. For even $e$ the body must have the form $C(U)$.
+\end{enumerate}
+
+Discarding a body clears all its descendant counters, and fresh counters start at zero. An ancestor restart is available independently of the present descendant control. Nested ticks on one symbol are processed from the outside in. Thus a reset precedes any increment of the newly activated counter. Inactive counters may be kept at zero. Ignoring the cap leaves finite control and a fixed finite list of increment, reset and idle operations per step. No silent iteration is possible.
+
+In a product with an ordinary automaton or arena we name each move by
+\[
+        (\tau,\xi,\eta)
+        =(\text{ordinary transition},\ \text{consuming address},\
+                                       \text{tick flags}).
+\]
+Here $\xi$ identifies the consuming instruction, including the particular restart action if applicable. The flags $\eta$ specify its ticked ancestors in outer-to-inner order. The address determines all intervening summands. Opening a sum along this address and continuing in the same summand have the same name. We call $(\tau,\xi)$ the consuming action.
+
+\paragraph{Fresh simulation.}
+Every legal continuation from a partially used term can be replayed from its fresh start at the same cap with the same names and outputs. The replay maintains no larger active counts. To see this, follow the indicated summand at an unopened sum. At a counted term, apply the body simulation if there is no tick. On a tick increment the two related counts and start identical fresh bodies. A consuming restart ignores the old body and makes the two successor bodies identical. A spent singleton has no internal move to simulate, but can still be discarded by an ancestor. Applying these rules from the outside in proves the assertion by induction on syntax, step by step, for finite and infinite continuations.
+
+There is also a comparison in which we deliberately omit a redundant tick. If a fresh $C(T)$ ticks on its first move, its unticked action reaches the same body control with one more unit available. The games below allow exactly the same replies to these two offers. This observation will be used when inserting a tick to start a fresh body.
+
+\subsection{The monitor for an interval}
+
+By an even translation give the target interval bottom $b=1$ or $2$ according to its parity. Denote its top by $d$. Allow source priorities in $[0,h]$. For fixed $b$ use distinct copies of each subterm in the following recursion. Put $M(h,d)=\varnothing$ if $h<0$ or $d<b$. Otherwise put
+\[
+ M(h,d)=
+ \begin{cases}
+ R_d\big(C(M(h,d-1))\big) & d\text{ odd},\\
+ R_d\big(C(M(h-1,d))\big) & d,h\text{ even},\\
+ C\big(M(h-1,d)+M(h,d-1)+S_h\big) & d\text{ even},\ h\text{ odd}.
+ \end{cases}
+\]
+The first restart is enabled at every $p\le h$, the second only at $p=h$. The singleton $S_h$ reads any $p\le h$, emits $b$ and stops. No term reads above its source ceiling. All outputs lie in $[b,d]$.
+
+\begin{lemma}\label{lem:monitor}
+At every finite cap, each accepting infinite computation of $M(h,d)$ reads a path with even largest recurrent priority. If $L$ has a presentation $B$ with priorities in $[b,d]$ and $h$ is the top priority of $A$, every tree in $L$ has an $A$-run carrying a simultaneous accepting monitor computation at cap $3s+2$, where $s=|Q_A||Q_B|$.
+\end{lemma}
+
+\begin{proof}
+For the first assertion consider an infinite computation without external interruption. A bounded repetition eventually stays in its last body. Infinitely many top odd restarts reject. Infinitely many top even restarts witness infinitely many occurrences of the largest allowed source priority, which is even. With finitely many restarts, descend to the final uninterrupted body. This gives a structural induction, since a leaf cannot sustain an infinite computation.
+
+For the second assertion fix an accepting $B$-run and its guided $A$-run. At each node use the priorities $(p,t)$ and the computation on the ancestral path. The choices below therefore agree on every shared prefix.
+
+At an odd output ceiling restart whenever $t=d$. At two even ceilings restart whenever $p=h$. Use no optional ticks in these two wrappers. The remaining symbols meet the two ceilings of the recursive call. In the third case write $T_1=M(h-1,d)$ and $T_2=M(h,d-1)$. Choose the body according to the following rule.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Events at the current node & Body used for this symbol\\
+\midrule
+Neither & Keep $T_1$ or $T_2$ if active, otherwise use $T_1$\\
+Only $p=h$ & $T_2$\\
+Only $t=d$ & $T_1$\\
+Both & A fresh $S_h$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Choose the initial summand freely. Thereafter tick when changing summands or leaving a spent singleton, even if another singleton follows. A summand with an impossible ceiling is never requested. For instance $d=b$ forces $t=d$.
+
+Cut each invocation of the third case greedily into shortest consecutive pieces containing both events, followed by a possibly unfinished tail. Lemma~\ref{lem:pump} gives at most $s$ complete pieces. Before the final symbol of such a piece at most one kind of event has occurred. Leaving a previous singleton costs at most one tick, accommodating that first kind costs at most one, and the final symbol costs at most one more. The tail requires only the first two charges. Thus $3s+2$ suffices, even if an ancestor interrupts the invocation.
+
+On an infinite uninterrupted invocation, infinitely many odd restarts would contradict acceptance of $t$ under the current ceiling. Infinitely many even restarts accept. In all remaining cases we pass to a final uninterrupted subcall, whose target path still accepts. Induction proves acceptance on every branch with the same cap.
+\end{proof}
+
+For example, let $0,P,D,X$ stand for neither event, the source event alone, the target event alone and both together. The word $0\,P\,X\,0\,P$ uses $T_1,T_2,S_h,T_1,T_2$ in succession. It costs four changes although it has only one disjoint complete piece. The last two changes explain the separate charge for the tail.
+
+Let $A_n$ guess the $A$-run and the monitor computation together, checking the cap and using only the emitted priorities for acceptance. Restore the original target interval by the inverse translation. This is a finite nondeterministic tree automaton.
+
+\begin{corollary}\label{cor:approx}
+The languages $L(A_n)$ increase with $n$, are all contained in $L$, and satisfy
+\begin{equation}\label{eq:approx}
+ L\text{ is }[i,j]\text{-feasible}
+ \quad\Longleftrightarrow\quad
+ \exists n\in\N\quad L\subseteq L(A_n).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Raising the cap preserves legal runs. Soundness in Lemma~\ref{lem:monitor} gives containment, so the displayed inclusion gives equality. Conversely a witness $B$ gives the same cap $3s+2$ for every tree by that lemma.
+\end{proof}
+
+\section{Compressing the replies to a run}\label{sec:width}
+
+We now fix an input tree. A refutation of acceptance at a given cap can depend on all the counters. Our aim is a finite alphabet of response tables that suffices for every cap, provided we can reduce the cap when passing to the tables. The tables will later be part of the input read along one branch.
+
+\subsection{Games and response graphs}
+
+At each node $v$ there are at most $W$ ordinary positions $q$. Write $x=(v,q)$. At $x$, Runner selects an enabled move $(\tau,\xi,\eta)$ of the arena and monitor. Defender selects a reply leading to an ordinary position at a child, or to a terminal outcome. The available replies, their ordinary destinations and their original terminal outcomes depend only on $x$ and $(\tau,\xi)$. Monitor control determines which moves can be offered. Defender may distinguish all named moves, including their flags.
+
+A player without a move loses. Overflow loses for Runner before a reply. An empty reply list on a legal offer is a forced terminal loss for Defender. Infinite plays are won by Runner exactly when the largest recurring output is even. In subgames we may treat an ancestor action as a terminal offer available in every control. When an ordinary reply is made terminal for a test, keep its name and intended destination so that the enclosing game can resume there. Original terminal outcomes take precedence over all added destination tests.
+
+A \emph{response graph of width $K$} gives at most $K$ copies of each $x$, a designated copy at each requested start, and a table at each copy. The table maps each named offer to a reply and, for a nonterminal reply, a child copy. It cannot query a counter. A copy may encode finite control. The graph must defeat every legal play at the specified cap from each designated entry. Unused slots and offers unreachable at that cap impose no constraint. We can route all arrivals at a node before specifying the copies reached at its children, since the arena is layered over a tree.
+
+\begin{theorem}[Bounded width of responses]\label{thm:width}
+For every term $T$ above and $W\ge1$ one can compute $K_T(W)$ and a function $F_T(W,n)\ge n$ with the following property. For every $n$, every $N\ge F_T(W,n)$ and every such arena, one response graph of width $K_T(W)$ at cap $n$ suffices simultaneously for all positions where Defender wins from fresh $T$ at cap $N$. Starts may be requested at arbitrary nodes. The bounds are uniform in the arena and terminal outcomes.
+\end{theorem}
+
+The contents of a table may depend on the fixed tree and on both caps. Only the number of slots per ordinary position and the move alphabet have to be fixed in advance. In the application $W=|Q_A|$, Runner supplies a source transition and a monitor move, and Defender chooses a direction.
+
+\paragraph{Extending-witness invariant.}
+When we transfer a play to a new component at the same ordinary position, we may start that component at a certified fresh entry. For each actual history maintain a witnessing history from the designated entry of its current component since the last transfer. On that segment the two histories agree in ordinary positions, copies, named offers, replies and outputs. The simulated control may be fresher. Every legal next offer of the actual history extends \emph{its own witness} with the same reply, by fresh simulation and the definition of a table.
+
+Two histories at one copy may have different witnesses. The common table extends both on their respective legal offers. A transfer replaces the witness, changing only the destination copy of the incoming edge and leaving the real counts untouched. It consumes no step. Once transfers cease, successive extensions give one infinite simulated history from an entry. This is stronger than the existence of unrelated witnesses at individual vertices. We must still prove that repeated transfers cannot create a winning infinite play for Runner.
+
+\subsection{Leaves, sums and counted repetition}
+
+We prove Theorem~\ref{thm:width} by induction on syntax. For a leaf use a positional strategy in the arena with the finite control added. For a sum, the first consuming address selects one of the two body graphs. Keep them disjoint and use the larger cap requirement. Answer ubiquitous terminal offers directly. This also covers an empty body.
+
+Consider $C(T)$ and fix $N\ge F_T(W,n)$. Let $U_k$ consist of positions winning for Defender at cap $N$ with outer count $k$ and $T$ fresh. These sets increase with $k$, since Runner has fewer choices. Let $U_{N+1}$ be the whole arena. A winning partial body at count $k$ lies over $U_{k+1}$. For $k<N$, simulate a fresh play at count $k+1$ against the winning strategy by paying one tick from the partial body before the first consumption. If the fresh play itself ticks immediately, use that same single tick for both purposes. The partial simulation then has an extra unit available. Terminal ancestor actions can be copied directly. This works even from a stopped body. At $k=N$ the assertion uses the sentinel set.
+
+For $0\le k\le n$ play $T$ alone, declaring an ordinary continuation outside $U_{k+1}$ a terminal loss for Defender. From $U_k$ Defender wins at $N$ by following a winning strategy with no outer ticks. Its residual position on every continuation is winning, so the preceding observation gives the required test. Apply the body induction to obtain a graph $G_k$ at cap $n$ with entries at $U_k$. So far there are $n+1$ auxiliary graphs.
+
+At a reached $x$, let $m=m(x)$ be the least index in $[0,n+1]$ with $x\in U_m$. Write $c_{\mathrm{real}}$ for the number of actual outer ticks. A conceptual arrival from $G_k$ satisfies $k\le c_{\mathrm{real}}\le n$ and $m\le k+1$, the latter by the destination test. At an initial entry take $k=m=0$. If $k>m$, transfer to a fresh entry of $G_m$. Otherwise retain the current copy. The retained index $l$ satisfies
+\[
+       l=\min(k,m)\in\{m-1,m\}\cap[0,n],
+       \qquad l\le c_{\mathrm{real}} .
+\]
+An unticked step continues in $G_l$. On a legal outer tick,
+\[
+               m\le l+1\le c_{\mathrm{real}}+1\le n .
+\]
+Thus $G_{l+1}$ has a fresh entry at the \emph{current} node. Use it to answer the body part of the move, retaining all inner flags. In the case $l=m$, compile the transient third index $m+1$ into the retained table by writing its first reply and its routed child copy directly into the ticked slot. No third index persists. The destination test and the real increment reestablish the arrival inequalities at the child. When $m=n+1$, only $n$ can be retained and no tick is legal.
+
+Each local table fixes the identities of its two indices. After the last real outer tick every replacement strictly decreases the index, so eventually one body graph defeats the suffix by the extending-witness invariant. This proves the asserted width bound for counted repetition independently of $n$.
+
+\subsection{Odd restart}
+
+For $R_e(T)$ with $e$ odd let $U$ be the fresh winning region of the whole loop for Defender at $N$. Make restarts terminal in the body game, successful for Defender on nonterminal destinations precisely when they enter $U$. The original winning strategy passes these tests. Use the compressed body graph and start it afresh on each restart. Infinitely many restarts give the dominating odd priority. Finitely many leave a final body graph that defeats Runner. The cap requirement is the body's. The opposite parity requires a separate argument.
+
+\section{Even restart and induction on width}\label{sec:even}
+
+An even restart now favors Runner. Every infinite play against a winning Defender strategy must eventually stop restarting. A projection that combines histories can destroy this property.
+
+\paragraph{An obstruction to keeping the smallest count.}
+Consider the following policy in a counted game at cap $n\ge1$. Nonrestart moves have priority $1$, and restarts have priority $2$. At $X$ Runner can wait or ask to proceed. Defender answers a request by going to $Y$ at count zero and to the beginning of a chain at positive count. From $Y$ there is a restart into $Z$, clearing the count. From $Z$ one increment leads back to $X$. The chain requires $n$ increments before a restart into $Z$.
+
+Starting at $(X,0)$ the policy permits at most one restart. A return to $X$ has count one, so the chain cannot be completed. Yet waiting supplies a history at $X$ with count zero at every depth. Always taking the reply of a minimum-count history allows the cycle $X,Y,Z,X$ to repeat forever with real count at most one. This example rules out that projection of the policy. It makes no lower-bound claim about other strategies.
+
+We will keep histories present at the beginning of a region separate from those entering later. Earlier histories follow a decreasing ordinal bound upon restarting. A later history may still have an unfinished body when the region ends. The proof reserves enough counter budget to transfer it safely.
+
+\subsection{The cost of interrupting a body}\label{sec:rank}
+
+Write the term as $R_e(V)$ with $e$ even and $V=C(T)$. In this section a \emph{restart} always refers to this outer $R_e$. A tick of $V$ is an ordinary move for this distinction. Put
+\[
+ b_0=F_V(W,n),\qquad L_0=0,\qquad
+ L_w=L_{w-1}+3(b_0+1),\qquad N\ge L_W .
+\]
+All ranks below refer to the original game at cap $N$ on every counter, throughout the width induction.
+
+Fix a winning Defender strategy $\sigma$ from a configuration. In its tree of histories put $h\prec_\sigma h'$ when $h'$ extends $h$ up to and including the next nonterminal restart. An infinite chain would have a union consistent with $\sigma$ and containing infinitely many restarts. Such a play wins for Runner. We may therefore assign ordinal heights
+\[
+ d_\sigma(h)=\sup\{d_\sigma(h')+1:h\prec_\sigma h'\},
+ \qquad \sup\varnothing=0 .
+\]
+An ordinary extension can only restrict the possible next restarts, so height cannot increase. A restart strictly lowers it. Well-foundedness suffices here, even when no finite bound on the number of restarts applies to all plays of the strategy.
+
+Take the least initial height among winning strategies and assign the formal value $\infty$ to losing positions, above every ordinal rank. The least attained ordinal exists whenever Defender wins, and a residual strategy bounds the new minimum from above. Write $r(x,k)$ for this rank at $x$ with $V$'s count $k$ and $T$ fresh. It is nonincreasing in $k$ by restriction of Runner's choices.
+
+If a partial $T$ at count $k<N$ admits a winning strategy of height $\gamma$, then
+\begin{equation}\label{eq:shift}
+                         r(x,k+1)\le\gamma .
+\end{equation}
+Indeed, map histories from the fresh position at $k+1$ to the partial strategy tree. Insert a tick there before the first body offer, coalescing it with any immediate tick of the fresh play. In the latter case the partial simulation has spent one fewer unit. An immediate restart or terminal ancestor offer is copied directly. The mapped play can follow every legal continuation. The map preserves extensions and each next-restart edge, including a restart on the first step. Induction on the image height proves~\eqref{eq:shift}, without requiring injectivity or a strict decrease on a tick.
+
+\paragraph{One body segment.}
+Let $\triangleleft$ denote either $<$ or $\le$, let $\theta$ be an ordinal and fix $a$ with $a+b_0+1\le N$. There is a response graph of width $K_V(W)$ at cap $n$ for a single segment up to the next restart, with the following guarantees.
+\begin{itemize}
+\item It admits every fresh entry with $r(x,a)\triangleleft\theta$.
+\item Every ordinary arrival $y$, even at an interruption, satisfies $r(y,a+b_0+1)\triangleleft\theta$.
+\item Every nonterminal restart goes to $y$ with $r(y,0)<\theta$.
+\item Terminal outcomes favor Defender and every infinite play within the segment loses for Runner.
+\end{itemize}
+
+To prove this, play $V$ with cap $b_0$. Make failure of the ordinary arrival test a terminal loss for Defender, and make restarts terminal with the specified destination test. Respect original terminal outcomes first. For a qualifying entry use an original winning strategy of the indicated height starting at count $a$. At an ordinary arrival with $u$ outer ticks taken in the segment its original count is $a+u$. All inner counters fit, and we have the extra unit needed in~\eqref{eq:shift} because
+\[
+                        a+u+1\le a+b_0+1\le N .
+\]
+Thus monotonicity and~\eqref{eq:shift} give
+\[
+ r(y,a+b_0+1)\le r(y,a+u+1)\le
+ \gamma_{\mathrm{residual}}\le\gamma_{\mathrm{entry}}\triangleleft\theta .
+\]
+On a nonterminal restart the height drops strictly, so $r(y,0)<\theta$. An infinite play with no restart is already defeated by the original strategy. This proves victory at $b_0$ in the modified body game. Apply Theorem~\ref{thm:width} for the proper subterm $V$ from $b_0$ to $n$. The tests depend only on fixed parameters and ordinary destinations. Since violations were made losing terminal outcomes, even histories first reached by the compressed strategy satisfy the tests. The offset $a$ selects a table and is never added to a real counter.
+
+\subsection{Simultaneous entries at arbitrary depths}\label{sec:domains}
+
+Suppose all histories at a node start below a common rank bound $\alpha$. If fewer than $w$ positions qualify at subsequent nodes, we can use induction on width. If all $w$ qualify, take the largest of their ranks as a new bound $\beta<\alpha$. Restarts from this group fall strictly below $\beta$. The difficulty is that new requests may arrive much later and need only satisfy the original bound $\alpha$. We must allow such requests in the induction itself.
+
+For a family $D=(D(v))_v$ of sets of ordinary positions with $|D(v)|\le w$, write $x\in D$ if $x=(v,q)$ with $q\in D(v)$. Fix any ordinal $\alpha$. We prove by induction on $w$, simultaneously for all $D$ and $\alpha$, the existence of a graph $E(w,D,\alpha)$ of width at most $k_w$ per position with the following properties.
+\begin{enumerate}
+\item All $x\in D$ with $r(x,0)<\alpha$ have simultaneous entries with fresh loop body.
+\item Every ordinary arrival $y$ satisfies $r(y,L_w)<\alpha$, and every restart arrival satisfies $r(y,0)<\alpha$. These guarantees include the first arrival outside $D$, at which the graph returns control.
+\item Original terminal outcomes favor Defender. Every infinite play remaining in the graph loses for Runner.
+\end{enumerate}
+The ranks include positions outside $D$. For a smaller invocation we may truncate its domain at a boundary of tree nodes by making its sets empty there and below. Its first edge out still carries the stated guarantee. A fresh entry can also receive a partial history by the extending-witness invariant.
+
+The case $w=0$ has no entries. For $w>0$ define offsets
+\[
+ B=L_{w-1},\qquad H=B+b_0+1,\qquad U=H+b_0+1,\qquad L_w=U+b_0+1 .
+\]
+Here $B$ is an offset, unrelated to the earlier target automaton. At an arrival $y$ abbreviate $r(y,a)$ by $r_a$, and write $r_L=r(y,L_w)$. Thus
+\[
+                      r_0\ge r_B\ge r_H\ge r_U\ge r_L .
+\]
+The three body segments at offsets $B,H,U$ guarantee ordinary arrivals at offsets $H,U,L_w$, respectively.
+
+\paragraph{Regions of the tree.}
+Assign a phase to each node from the root down, shared by all histories there. The tests at a node use its ranks and domain, independently of which histories arrive. In the sets below the ranks are evaluated at $(v,q)$. Begin with the waiting rule.
+\begin{itemize}
+\item In waiting, put $G(v)=\{q\in D(v):r_B<\alpha\}$. Remain waiting while $|G(v)|<w$. If $|G(v)|=w$, begin an active region with
+\[
+                  \beta=\max_{q\in D(v)}r((v,q),B)<\alpha .
+\]
+\item In an active region of value $\beta$ put
+\[
+ Y(v)=\{q\in D(v):r_B<\beta\},\qquad
+ Z(v)=\{q\in D(v):r_H>\beta\}.
+\]
+If $|Y(v)|=w$, start a new active region with the maximum at $B$, strictly decreasing $\beta$. If $|Z(v)|=w$, end the old region and apply the waiting rule immediately at $v$, possibly activating again. Otherwise continue the same region.
+\end{itemize}
+The sets $Y$ and $Z$ are disjoint. At activation the maximum is attained and all $r_H\le\beta$, so neither boundary test fires again at that node. In a continuing active region $|Y|,|Z|\le w-1$. Each branch inherits its phase from the parent and makes its own subsequent changes. The tests describe the regions. For an incoming edge we will check the old guarantees before installing any new maximum.
+
+\subsection{Routing within a continuing region}\label{sec:routing}
+
+\paragraph{Waiting.}
+Use $E(w-1,G,\alpha)$ for fresh requests. They qualify since $r_B\le r_0<\alpha$. An ordinary arrival from this graph has $r_B<\alpha$ and a restart has $r_0<\alpha$, so both stay in $G$ inside the continuing region and $D$.
+
+Use a second component, a body graph at $U$ with strict bound $<\alpha$, for unfinished histories received at a boundary as described below. It keeps its own memory on ordinary moves, guaranteeing $r_L<\alpha$. Its restarts have $r_0<\alpha$ and enter the smaller graph. There is no transfer back to this body within the waiting region.
+
+\paragraph{Active.}
+Use two body graphs $P,S$ at offsets $B,H$, respectively, both with bound $\le\beta$, and two smaller graphs
+\[
+           E_Y=E(w-1,Y,\beta),\qquad E_Z=E(w-1,Z,\alpha).
+\]
+At the start of the region all arrivals and requests in $D$ enter $P$, since $r_B\le\beta$ everywhere there. A later external request ($r_0<\alpha$) enters $E_Z$ if it lies in $Z$, and $S$ otherwise. In the latter case $r_H\le\beta$. Late requests never replenish $P$.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\textit{Active components within a continuing region, for arrivals in $D$}\par
+\smallskip
+\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Origin & Ordinary arrival & Nonterminal restart\\
+\midrule
+$P$   & $r_H\le\beta$, stay in $P$ & $r_0<\beta$, enter $E_Y$\\
+$E_Y$ & $r_B<\beta$, stay in $E_Y$ & $r_0<\beta$, stay in $E_Y$\\
+$E_Z$ & $r_B<\alpha$, use the $Z$ test & $r_0<\alpha$, use the $Z$ test\\
+$S$   & $r_U\le\beta$, stay in $S$ & $r_0<\beta$, enter $E_Y$\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+
+The $Z$ test retains $E_Z$ inside $Z$ and transfers to $S$ outside $Z$, where $r_H\le\beta$ suffices. This applies to both kinds of edge out of $E_Z$. Arrivals of $E_Y$ stay in $Y$ by the smaller graph's guarantees. Restarts from $P,S$ enter $Y$ since $r_B\le r_0<\beta$. If $\beta=0$, such a nonterminal restart is impossible.
+
+An ordinary move in $P$ or $S$ preserves the current body copy as directed by that graph. Its arrival bound need not qualify the history for another fresh entry at the old offset. In particular an ordinary arrival in $S$ may lie in $Z$ as a set of positions and still continue in $S$.
+
+\subsection{Boundaries and infinite plays}\label{sec:boundary}
+
+\paragraph{First return on leaving the domain.}
+After handling original terminal outcomes, give exit from $D$ precedence over any local routing. Every ordinary guarantee above implies $r_L<\alpha$, and every restart guarantee implies $r_0<\alpha$. The smaller invocations supply their guarantees on the first edge out, including when truncated. Thus an exit returns control with exactly the promised tests.
+
+\paragraph{Check the old edge before installing a new maximum.}
+For an arrival still in $D$ evaluate the old component's guarantee with the old value of $\beta$. In particular, at a termination by $|Z|=w$ every position satisfies $r_H>\beta_{\mathrm{old}}$. An ordinary edge from $P$ would have $r_H\le\beta_{\mathrm{old}}$, and one from $E_Y$ would have $r_H\le r_B<\beta_{\mathrm{old}}$. A restart from $P,E_Y$ or $S$ would have $r_H\le r_0<\beta_{\mathrm{old}}$. All are impossible there, even when the waiting rule immediately installs a larger maximum.
+
+Whenever a new active region begins, its maximum at $B$ covers \emph{every} arrival still in $D$. Send them all to fresh entries of the new $P$. This includes actual restarts, unfinished bodies and fresh requests. At $|Y|=w$ the new maximum is strictly smaller than the old one.
+
+\paragraph{Termination followed by waiting.}
+The only surviving possibilities from the old region are an ordinary $S$ arrival or an $E_Z$ arrival. For the former $r_U\le\beta_{\mathrm{old}}<\alpha$. For the latter $r_U\le r_B<\alpha$ on an ordinary edge and $r_U\le r_0<\alpha$ on a restart. Both can enter the extra waiting body at $U$. The transfer begins a fresh simulation while the real invocation retains its spent budget. Fresh external requests in waiting have the stronger zero-count hypothesis and go directly into the smaller graph.
+
+For example, take $\alpha=7$, $\beta_{\mathrm{old}}=6$ and consider an unfinished $S$ arrival with rank inequalities witnessed by
+\[
+                         (r_0,r_B,r_H,r_U,r_L)=(7,7,7,6,4).
+\]
+It satisfies the ordinary $S$ guarantee and $r_H>6$. Both $r_0<7$ and $r_B<7$ fail, whereas $r_U<7$ holds. Likewise, with $\alpha=8$ and $\beta_{\mathrm{old}}=6$, the tuple $(8,7,7,6,4)$ satisfies the ordinary $E_Z$ bound but fails the zero-count test. Another position can prevent reactivation. These tuples illustrate the logical content of the inequalities. We need no assertion that a particular arena realizes them.
+
+\paragraph{Eventual residence in one component.}
+Consider an infinite play staying in the domain. Once it sees the beginning of an active region it is in $P$ or $E_Y$ throughout that region. The old-edge check excludes both at a full-$Z$ termination, even with immediate reactivation. Hence every later region change seen by this play must strictly decrease $\beta$ and begin again in $P$. There is no infinite descent of ordinals. A play entering midway through an active region can cross a full-$Z$ termination before it sees such a beginning. If it never sees a beginning, it stays in the original region or eventually stays in waiting. In all cases the region eventually stabilizes along the play.
+
+In permanent waiting the only transfer between components is from the extra body to the smaller graph. In a permanent active region the possible transfers are
+\[
+                  P\longrightarrow E_Y,\qquad
+                  E_Z\longrightarrow S\longrightarrow E_Y .
+\]
+These arrows are acyclic. An infinite suffix therefore stays in one body graph or one graph of smaller width. By the extending-witness invariant it has a single simulated history there, and that component defeats it. Finite earlier transfers do not affect parity. This completes the width induction.
+
+\subsection{Effective copy and cap bounds}\label{sec:bounds}
+
+At a fixed node the ancestral regions and the current tests are common to all histories. Choose the smaller graphs on their truncated domains and modify the target copies of incoming replies at transfers. A copy identifies its component and local copy within it. No ordinal or list of enclosing region names is carried along the branch. At most two smaller graphs occur together and we can budget separately for all three body graphs. Hence we may take
+\[
+ k_0=0,\qquad k_w=2k_{w-1}+3K_V(W)+4
+                =(2^w-1)(3K_V(W)+4).
+\]
+For $w=W$ take $D$ to be the whole arena and $\alpha$ strictly larger than every ordinal value of $r$, for example the supremum of those values plus one. They form a set. This supplies entries at every fresh winning position.
+
+For completeness the following bounds combine all the cases. Let $c_X$ be the number of finite control states of $X$ after erasing counts. Multiply the middle column by $2(c_X+1)$ to obtain $K_X(W)$, allowing room for the control. In the table $K_T=K_T(W)$ and $F_T=F_T(W,n)$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Term $X$ & Copy estimate before multiplication & $F_X(W,n)$\\
+\midrule
+Leaf & $1$ & $n$\\
+$T+U$ & $1+K_T+K_U$ & $\max(F_T,F_U)$\\
+$C(T)$ & $2K_T+2$ & $F_T$\\
+$R_e(T)$, $e$ odd & $K_T+1$ & $F_T$\\
+$R_e(V)$, $e$ even & $k_W+1$ & $3W(F_V+1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The control factor is applied once at the term, since the width induction for that term uses the same syntax throughout. The bounds recurse only on proper subterms and on smaller widths. This proves Theorem~\ref{thm:width}.\hfill$\square$
+
+\section{Deciding a common cost bound in a word game}\label{sec:word}
+
+The player choosing directions sees the tables one at a time. A path through them may depend on the whole branch. To see the difference, consider an automaton that must guess on the first letter whether the opponent will play $a$ or $b$ next. It accepts exactly on a correct guess. Each possible word admits a run of cost zero, yet no online choice of the first transition suffices. We will make only choices of finite summaries online.
+
+\begin{lemma}\label{lem:word}
+Let a finite turn-based game produce an infinite word, and let a nondeterministic finite word automaton have a parity condition and finitely many increment/reset counters. They start at zero and do not guard transitions. The cost of a run is the supremum of all counter values, or zero if there are no counters. It is decidable whether
+\begin{equation}\label{eq:word}
+ \exists n\ \exists\sigma_P\ \forall \pi\text{ consistent with }\sigma_P\
+ \exists\rho_\pi\quad
+ \rho_\pi\text{ accepts the word of }\pi
+ \ \land\ \cost(\rho_\pi)\le n .
+\end{equation}
+Here $\sigma_P$ is a strategy of player $P$ based on the history of the game. The run $\rho_\pi$ may use the whole outcome.
+\end{lemma}
+
+We prove the lemma in the rest of this section. Use a letter on every move, inserting dummy letters with deterministic idle transitions when needed. Missing moves can be totalized with forced outcomes. We assume one operation per counter per letter. A bounded sequence of operations can be implemented by a fixed number of forced substeps, padding with idle operations. Intermediate priorities can be chosen no higher than any original priority. The automaton stores the chosen plan in its state. No extra run information is revealed to either player.
+
+\subsection{Two properties of a shortened product}\label{sec:profiles}
+
+A path on a finite word has a profile consisting of its endpoints, its maximum priority, and for each counter one of the three labels
+\[
+  0\ \text{(idle)},\qquad
+  I\ \text{(increments without reset)},\qquad
+  R\ \text{(at least one reset)}.
+\]
+The label $R$ permits increments on either side of a reset. Use a bottom element $\bot$ for the maximum of an empty priority sequence. A matrix assigns a set of profile labels to each ordered pair of states. Multiply matrices by relational composition, joining priorities by maximum and counter labels by maximum in the order $0<I<R$. Thus the exact matrix of a concatenation is the product of the exact matrices of its factors. All matrices form a finite monoid $M$ with identity the diagonal empty profiles.
+
+A loop profile is \emph{good} if it has no $I$ coordinate. For an idempotent $f$ let $D_f$ be the submatrix of good loops, and define
+\[
+                                f^\#=fD_f f .
+\]
+We have $f^\#\subseteq f$, $ff^\#=f^\#f=f^\#$ and $(f^\#)^2=f^\#$. For the last equality, one inclusion follows by replacing one $D_f$ by $f$ and using idempotence. For the other, write a witness as $a\,d\,b$ with $d$ a good loop. The factors $a\,d\,d$ and $d\,d\,b$ belong to $f^\#$ and have the same joined profile as the original witness, since repeating $d$ does not change its label.
+
+We need two different relations between a summary and its underlying word. The first bounds the cost of realizing any retained entry. The second ensures that selected reductions preserve all paths below a given cost.
+
+\paragraph{Realizability.}
+A summary is \emph{realizable} at cost $c$ on a block if every entry has a concrete path there with exactly that profile and cost at most $c$ starting at zero. A product of $k$ such summaries on consecutive blocks is realizable at $kc$. Indeed paths concatenate without counter tests, and a reset-free stretch receives at most $c$ increments per block in each coordinate.
+
+For $k\ge3$ consecutive blocks with the same idempotent summary $f$ realizable at $c$, the summary $f^\#$ is realizable at $3c$. Realize $a$ on the first block, $b$ on the last and the \emph{same good loop profile} $d$ on every intervening block, using possibly different concrete paths. The shortening consumes all $k$ blocks. For each counter either all middle blocks are idle or each contains a reset. In the first case only the end blocks contribute. In the second a reset-free stretch receives increments from at most two adjacent blocks. The claimed bound follows and the maximum priority is preserved exactly.
+
+\paragraph{Coverage at a prescribed cost.}
+Say a summary \emph{covers} cost $n$ if it contains the profile of every concrete path costing at most $n$ on its block. This property is preserved by multiplication, since restarting a restricted path at zero cannot increase its cost. Let the automaton have $s\ge1$ states and $\ell$ counters. If
+\[
+                              k\ge s(n+1)^\ell+2
+\]
+consecutive blocks each have the same idempotent summary $f$ covering cost $n$, then $f^\#$ covers cost $n$ on their union. Among the $k-1$ internal boundaries of a path costing at most $n$, two have identical states and counter vectors. The intervening loop is good, as an increment without reset would change that coordinate. The three resulting portions are nonempty, and their profiles lie in $f$ by coverage and idempotence. The middle one lies in $D_f$, proving the assertion.
+
+\subsection{Stable classes of matrices}\label{sec:classes}
+
+Order the two-sided ideal classes of $M$ by $x\le_{\J}y$ when $x\in MyM$. For idempotents $f,g$ with $fg=gf=g$ in the same class we have $f=g$. Indeed, writing $f=agb$ gives
+\[
+              gM\subseteq fM\subseteq agM,\qquad |agM|\le |gM| .
+\]
+By finiteness the first two right ideals coincide. Thus $f\in gM$, whence $gf=f$ and $g=f$.
+
+Call $f$ stable if $f^\#=f$. Stability is constant on the idempotents of a class. To prove this let $g=xfy$ with $f,g$ idempotents in the same class and put
+\[
+                         a=fyg,\qquad b=gxf .
+\]
+Then $ba=g$, $ag=a$ and $gb=b$. The product $ab$ is idempotent, is absorbed on both sides by $f$ in the sense $f(ab)=(ab)f=ab$, and belongs to its class since $b(ab)a=g$. Hence $ab=f$ by the preceding argument.
+
+Suppose $f=f^\#$. Every entry of $g=bfa$ has a witness in $b\,f\,D_f\,f\,a$. Split its good loop $d$ at a state $p$ through $f=ab$ into an edge $u$ of $a$ from $p$ to $q$ and an edge $v$ of $b$ from $q$ to $p$. Then $vu$ is a good loop of $g=ba$ at $q$. The outside paths $bfu$ and $vfa$ give entries of $g$. Inserting $vu$ between them preserves the entire label by commutativity and idempotence of maximum. This gives $g\subseteq g^\#$ and hence equality. Interchanging $f,g$ proves the converse. For any unstable idempotent $f$, the class of $f^\#$ is strictly lower, since equality of classes would imply equality of the idempotents by absorption.
+
+Call a class stable if all its idempotents are stable, including a class containing none. Suppose all members of a nonempty list and its product are in one stable class. Every nonempty contiguous factor then has product in that class. It is below each of its letters and above the whole product in the ideal order. This last fact holds in any class.
+
+If each list member is realizable on its block at cost $c$, the product of \emph{every} such factor is realizable at cost $C c$ with $C$ independent of length. Apply Simon's factorization forest theorem~\cite{Simon} to ordinary multiplication in $M$. There is a height bound $h_M$ for factorization trees with binary nodes and nodes of larger arity whose children have the same idempotent product. At a binary node double the cost bound. At a larger node the common idempotent satisfies $f^\#=f$, so the bound of Section~\ref{sec:profiles} gives a factor of three. We can take $C=3^{h_M}$.
+
+\subsection{An online computation with finite control}\label{sec:stages}
+
+List the $m$ ideal classes in a linear order placing strictly higher classes first. Use one stage per class. The first stage receives exact matrices of single letters. A stage receives summaries of consecutive nonempty blocks in its own or later classes. Conceptually it keeps a pending list, initially empty. Whenever nonempty between rounds, its members and product lie in its own class. Append each arrival and apply these rules in order.
+\begin{enumerate}
+\item If the product leaves the class, emit that product to the next stage and clear the list. This includes a first arrival in a later class.
+\item If the product stays in a stable class, retain the list.
+\item If the product stays in an unstable class, $P$ may retain the list or choose a shortening. For the latter the list must factor as
+\[
+        A F_1\cdots F_k B,\qquad k\ge3,\qquad
+        \prodof(F_i)=f=f^2\quad(1\le i\le k),
+\]
+where the $F_i$ are nonempty and $f$ belongs to this class. Emit $\prodof(A)f^\#\prodof(B)$ and clear the list. Either outside list may be empty.
+\end{enumerate}
+A product in the current class forces all its letters to be there by the ideal order. Both kinds of emission advance strictly, since $f^\#$ drops strictly for an unstable $f$. Every emission represents the entire pending interval, including the new arrival and every block in every $F_i$. Within the same round the next stage processes this emission. Each stage receives at most one block per round, and the last stage cannot emit.
+
+The updates use only finite control. Maintain an empty flag and a product at each stage. For $x\in M$ let $P_x\subseteq M^*$ consist of lists of product $x$, and let $H_f=P_f\cap M^+$. For fixed outside products $x,y$ and idempotent $f$, availability of the shortening with these data is the regular test
+\[
+                           P_x\, H_f H_f H_f H_f^*\, P_y .
+\]
+Run deterministic recognizers for this finite family of tests, resetting them when the stage clears. A successful test allows output $xf^\#y$. The factorization itself need never be stored. For realizability one can choose any witnessing factorization on the actual list.
+
+\paragraph{Clearing-round invariant.}
+At the end of a round, the nonempty pending intervals, read from last stage to first, partition the input prefix in chronological order. Their products in that order give its summary. This follows by induction because an emission appends the entire interval to the next stage. When stage $j$ emits, each earlier stage has just emitted in that same round. Thus at round end stages $1,\ldots,j$ are all empty. From any cut with these stages empty, infinitely many subsequent arrivals at $j$ cover the entire later input. Indeed they partition an increasing prefix of that tail into nonempty consecutive blocks, with no earlier pending block at the cut.
+
+\subsection{The finite winning condition}\label{sec:condition}
+
+After each letter $P$ makes the summary choices for that round. Require the conjunction of the following conditions on the resulting infinite play.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{item:fair} At each unstable stage, infinitely many arrivals imply infinitely many emissions.
+\item\label{item:cut} There is a stable stage $j$ and a cut between rounds, possibly at the start, with stages $1,\dots,j$ empty. Stage $j$ never emits after the cut and receives infinitely many blocks. Multiply the prefix summary at the cut by the product of a finite initial segment of the subsequent stream there, possibly empty. The result must contain an entry from the initial state to some $q$. The remaining stream must split into infinitely many nonempty finite groups, each with a product containing a good loop at this same $q$ with nonbottom even maximum priority.
+\end{enumerate}
+
+Condition~\ref{item:fair} is a finite conjunction of Streett implications. For~\ref{item:cut} a nondeterministic word test guesses the stage and cut, remembers the prefix summary, checks that the chosen stage never emits again, and guesses the end of the initial segment and the state $q$. It multiplies incoming summaries until it guesses each group boundary, checking the loop and resetting the group accumulator there. B\"uchi acceptance requires infinitely many completed groups, so the entire tail stream is consumed. These guesses belong to the word test alone. Determinize the $\omega$-regular condition~\cite{Piterman}, take the product with the finite arena and solve a finite parity game~\cite{EJ,Zielonka}. Its rules contain no numerical cost threshold.
+
+\subsection{From a common cost bound to a winning strategy}
+
+Suppose~\eqref{eq:word} holds with bound $n$. On the original turns use its strategy. At an unstable stage retain a list only until a class drop or a shortening with at least $k=s(n+1)^\ell+2$ equal idempotent factors is available. This is a policy based on the actual past. The chosen output satisfies the arena's test with at least three factors.
+
+For a sufficiently long retained list, color pairs of cuts by the intervening product. The finite Ramsey theorem~\cite{Ramsey} gives $k+1$ homogeneous cuts. Three of them show that the common product is idempotent. It lies in the current class by the factor property, which uses only the ideal order. The consecutive pieces thus permit the required shortening. This bounds the retained lengths at unstable stages and proves~\ref{item:fair}. By Section~\ref{sec:profiles}, multiplication and each of these longer shortenings preserve coverage of every path of cost at most $n$.
+
+On an outcome take the last stage receiving infinitely many arrivals. It emits only finitely often, so it is stable by~\ref{item:fair}. Use the cut just after its last emission, or the initial cut if it never emitted. The clearing-round invariant supplies the required empty stages and full coverage of the tail.
+
+Take the accepting run of cost at most $n$ promised on this outcome. At subsequent block boundaries some state $q$ and counter vector recur infinitely often. End the finite initial segment at such a recurrence after the last priority exceeding the largest recurrent one. Select further recurrences far enough apart that every intervening group sees that largest recurrent priority. It is even, and equality of endpoint vectors gives good loops. Coverage puts the prefix entry and each loop in the corresponding products. This verifies~\ref{item:cut} without giving $P$ any future information.
+
+\subsection{Extracting one bound for all outcomes}\label{sec:recurrence}
+
+Conversely, fix a finite-memory winning strategy in the constructed game, obtained by positional play in the deterministic parity product. Contract each round to a labelled edge in the graph of this strategy. Let $Q$ be the number of reachable configurations at round boundaries, including all strategy memory.
+
+At any unstable stage there are at most $Q$ arrivals in a segment without an emission from that stage. Otherwise two configurations immediately before arrivals would coincide. The intervening cycle contains an arrival and no emission at that stage. Repeating the cycle forever is possible against the fixed strategy and violates~\ref{item:fair}. The argument covers the prefix before the first clearing and a tail after the last clearing. It bounds arrivals even when gaps between them are arbitrarily long.
+
+Starting with cost one for a single letter, define
+\begin{equation}\label{eq:cost}
+ c_0=1,\qquad
+ c_j=c_{j-1}\max\{3(Q+1),C+1\}\quad (1\le j\le m),
+ \qquad C=3^{h_M}.
+\end{equation}
+By induction on $j$, each emission of stage $j$, its pending product, and the product of each factor of its retained list are realizable on their actual blocks at cost $c_j$.
+\begin{itemize}
+\item At an unstable stage the list has length at most $Q+1$ including an emitting arrival. Ordinary products add costs. For a shortening put $t=\max_i |F_i|$. The sublists of product $f$ are realizable at $t c_{j-1}$. Including the two outside lists, the required factor is at most
+\[
+                |A|+3t+|B|\le 3(Q+1).
+\]
+The realization of $f^\#$ uses every one of the sublists.
+\item At a stable stage each retained factor costs at most $C c_{j-1}$ by Section~\ref{sec:classes}. A class drop adds at most one arriving block of cost $c_{j-1}$. The estimate includes a drop on the first arrival.
+\end{itemize}
+
+At a cut witnessing~\ref{item:cut}, the prefix has cost at most $m c_m$ for any entry in its summary. The finite initial segment after the cut and each subsequent group are factors of finite retained lists of the selected stable stage. Each costs at most $c_m$, independently of length. By the clearing-round invariant these blocks exhaust the word in order. Choose concrete paths for the indicated prefix and loops and concatenate them, using their common state $q$.
+
+Treat the prefix including the finite initial segment as one block. A reset-free stretch in any coordinate receives increments only from its two end blocks, since any complete intervening good loop without a reset is idle in that coordinate. Thus
+\[
+                              2(m+1)c_m
+\]
+is a common bound over all outcomes. Each group realizes its exact even maximum. With finitely many priorities, the largest group maximum occurring infinitely often is the largest priority occurring infinitely often on the path. Hence the concatenated run accepts.
+
+Player $P$ can simulate the auxiliary choices internally from the original history. Every opponent play against this projection lifts to a play of the auxiliary game against the fixed winning strategy. This proves~\eqref{eq:word} in its stated quantifier order and completes the proof of Lemma~\ref{lem:word}.\hfill$\square$
+
+\section{The decision procedure}\label{sec:algorithm}
+
+Fix the completed guidable presentation $A$ before computing its top priority $h$, $W=|Q_A|$, the monitor $M=M(h,d)$ and $K=K_M(W)$. Here $M$ again denotes the term of Section~\ref{sec:monitor}. For any fixed cap the acceptance game of $A_n$ on a tree is a parity game. Runner chooses the source transition and monitor move and Defender chooses a direction. A winning Runner strategy unfolds into a run because its moves are fixed by the strategy and each direction history identifies one node. Conversely a run supplies such a strategy. In the absence of an accepting run, Defender wins.
+
+\subsection{A finite arena independent of the cap}
+
+Choose a total nondeterministic parity presentation of $L$ for a candidate run, for example $A$ itself. In each round Builder announces both of the following before Inspector moves.
+\begin{itemize}
+\item An input letter and a candidate transition from the current candidate state on that letter.
+\item A complete table indexed by a source state of $A$, a copy in $\{1,\dots,K\}$ and a syntactic Runner move $(\tau,\xi,\eta)$. Each answer specifies a direction and a successor copy.
+\end{itemize}
+Inspector chooses a direction and the candidate state follows that child. Use initial copy $1$ by renaming, and pad unused slots arbitrarily. The set of announcements is finite. By induction on direction histories, a Builder strategy defines one tree with a candidate run and a table at every node. Conversely any such labelling gives a strategy.
+
+On the word of rounds Inspector wants either of the following.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item\label{item:reject} The candidate run rejects along the chosen branch.
+\item\label{item:path} From the initial source state and copy $1$ there is a path through the tables using legal source and monitor moves whose replies follow the chosen directions, with even largest recurrent monitor output and cost at most the proposed bound.
+\end{enumerate}
+
+These alternatives form a single nondeterministic word test of Lemma~\ref{lem:word}. For~\ref{item:reject} use the complementary parity test with idle counters. For~\ref{item:path} store the source state, finite monitor control and copy. Guess the move, read its answer in the announced table, verify the direction, and update to the indicated copy and corresponding source successor. Execute the actual counter operations in their prescribed order. The monitor supplies the output priority. An initial nondeterministic choice takes the union of the tests. The guessed path remains private to the word automaton. Inspector chooses only the direction.
+
+\subsection{Correctness}
+
+Let $I_n$ assert that Inspector has a strategy forcing this disjunction at bound $n$. Apply Lemma~\ref{lem:word} with Inspector as $P$ and answer yes exactly when $\exists n\,I_n$.
+
+\begin{proof}[Proof of the main theorem]
+First suppose $D_n$, that is, $L\subseteq L(A_n)$. Fix any Builder strategy and unfold its tree. If the candidate run rejects, a branch witnesses~\ref{item:reject}. Otherwise the tree belongs to $L$. Fix an accepting $A_n$-run on it. Starting in copy $1$, follow the announced replies to the moves prescribed by this run. This gives an outcome satisfying~\ref{item:path} at cost at most $n$.
+
+The branch just chosen may depend on the entire Builder strategy. What we have proved is that Builder has no winning strategy. At this \emph{fixed} $n$ the counters can be stored in a finite automaton, so the objective is $\omega$-regular. Determinacy gives a single winning Inspector strategy, proving $I_n$.
+
+Conversely assume $I_n$ and set $N=F_M(W,n)$. Suppose a tree in $L$ lies outside $L(A_N)$. Fix an accepting candidate run there. Defender wins the acceptance game at cap $N$. By Theorem~\ref{thm:width} one graph of width $K$ suffices to defeat every Runner play at cap $n$ from the initial entry. Builder supplies this tree of tables with the candidate run. Every branch fails~\ref{item:reject}. A witness to~\ref{item:path} on any branch would be a legal accepting play against this very response graph at cap $n$, a contradiction. This proves $D_N$.
+
+We have shown $D_n\Rightarrow I_n\Rightarrow D_{F_M(W,n)}$. Existential quantification and Corollary~\ref{cor:approx} give the assertion. All alphabets, monoids, ideal classes, regular tests and finite parity games are obtained effectively from the input. The ordinals in Section~\ref{sec:even} occur only in the existence proof for the response graphs. The algorithm needs neither these ranks nor the size of a hypothetical target. After a positive decision, testing regular inclusion for successive $A_n$ terminates and yields an equivalent target automaton.
+\end{proof}
+
+\newpage
+\paragraph{Scope of the accompanying computations.}
+The accompanying Python program checks finite examples of the interval count, capped monitors, prescribed choices on paired cycles, retention of adjacent indices, rank transfers, profile multiplication and the minimum-count obstruction. Its rank tests assume the local guarantees, and its matrix tests omit priorities and use sparse multipliers for the class comparison. The uniform bounds, well-founded induction and correctness of the decision procedure are proved above. The program does not implement the full decision procedure.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Col}
+T.~Colcombet.
+\doi{10.1007/978-3-642-02930-1_12}{The theory of stabilisation monoids and regular cost functions}.
+In \emph{ICALP 2009}, Part II, LNCS 5556, pp.~139--150. Springer, 2009.
+
+\bibitem{CKLV}
+T.~Colcombet, D.~Kuperberg, C.~L\"oding and M.~Vanden Boom.
+\doi{10.4230/LIPIcs.CSL.2013.215}{Deciding the weak definability of B\"uchi definable tree languages}.
+In \emph{CSL 2013}, LIPIcs 23, pp.~215--230. Schloss Dagstuhl, 2013.
+
+\bibitem{CL}
+T.~Colcombet and C.~L\"oding.
+\doi{10.1007/978-3-540-70583-3_33}{The non-deterministic Mostowski hierarchy and distance-parity automata}.
+In \emph{ICALP 2008}, Part II, LNCS 5126, pp.~398--409. Springer, 2008.
+
+\bibitem{EJ}
+E.~A. Emerson and C.~S. Jutla.
+\doi{10.1109/SFCS.1991.185392}{Tree automata, mu-calculus and determinacy}.
+In \emph{FOCS 1991}, pp.~368--377. IEEE, 1991.
+
+\bibitem{FMS}
+A.~Facchini, F.~Murlak and M.~Skrzypczak.
+\doi{10.1145/2946800}{Index problems for game automata}.
+\emph{ACM Transactions on Computational Logic} \textbf{17}(4), 24:1--24:38, 2016.
+
+\bibitem{FHKS}
+N.~Fijalkow, F.~Horn, D.~Kuperberg and M.~Skrzypczak.
+\doi{10.1007/978-3-662-47666-6_16}{Trading bounds for memory in games with counters}.
+In \emph{ICALP 2015}, Part II, LNCS 9135, pp.~197--208. Springer, 2015.
+
+\bibitem{IL}
+O.~Idir and K.~Lehtinen.
+\doi{10.4230/LIPIcs.ICALP.2025.160}{Using games and universal trees to characterise the nondeterministic index of tree languages}.
+In \emph{ICALP 2025}, LIPIcs 334, pp.~160:1--160:19. Schloss Dagstuhl, 2025.
+
+\bibitem{Mostowski}
+A.~W. Mostowski.
+\doi{10.1007/3-540-16066-3_15}{Regular expressions for infinite trees and a standard form of automata}.
+In \emph{Computation Theory}, proceedings of the 1984 symposium, LNCS 208, pp.~157--168. Springer, 1985.
+
+\bibitem{NS}
+D.~Niwi\'nski and M.~Skrzypczak.
+\doi{10.4230/LIPIcs.MFCS.2021.81}{On guidable index of tree automata}.
+In \emph{MFCS 2021}, LIPIcs 202, pp.~81:1--81:14. Schloss Dagstuhl, 2021.
+
+\bibitem{NW}
+D.~Niwi\'nski and I.~Walukiewicz.
+\doi{10.1016/j.entcs.2004.05.015}{Deciding nondeterministic hierarchy of deterministic tree automata}.
+\emph{Electronic Notes in Theoretical Computer Science} \textbf{123}, 195--208, 2005.
+
+\bibitem{Piterman}
+N.~Piterman.
+\doi{10.2168/LMCS-3(3:5)2007}{From nondeterministic B\"uchi and Streett automata to deterministic parity automata}.
+\emph{Logical Methods in Computer Science} \textbf{3}(3), article~5, 2007.
+
+\bibitem{Rabin}
+M.~O. Rabin.
+\doi{10.1090/S0002-9947-1969-0246760-1}{Decidability of second-order theories and automata on infinite trees}.
+\emph{Transactions of the American Mathematical Society} \textbf{141}, 1--35, 1969.
+
+\bibitem{Ramsey}
+F.~P. Ramsey.
+\doi{10.1112/plms/s2-30.1.264}{On a problem of formal logic}.
+\emph{Proceedings of the London Mathematical Society}, second series, \textbf{30}(1), 264--286, 1930.
+
+\bibitem{Simon}
+I.~Simon.
+\doi{10.1016/0304-3975(90)90047-L}{Factorization forests of finite height}.
+\emph{Theoretical Computer Science} \textbf{72}(1), 65--94, 1990.
+
+\bibitem{Zielonka}
+W.~Zielonka.
+\doi{10.1016/S0304-3975(98)00009-7}{Infinite games on finitely coloured graphs with applications to automata on infinite trees}.
+\emph{Theoretical Computer Science} \textbf{200}(1--2), 135--183, 1998.
+
+\end{thebibliography}
+\endgroup
+\end{document}
