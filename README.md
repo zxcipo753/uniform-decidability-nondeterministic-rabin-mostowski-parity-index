@@ -7,21 +7,40 @@ Corresponding author — Qian Peng, [qianpeng@student.unimelb.edu.au](mailto:qia
 
 [Manuscript source](main.tex) · [Finite checks](verify.py) · [Citation](CITATION.cff) · [Archived preprint](https://doi.org/10.5281/zenodo.25755157)
 
+The current text is [main.tex](main.tex). A PDF with SHA-256 beginning `2931282c952243de` is the [earlier edition](https://zenodo.org/records/25776852), which predates the revisions to Sections 6 and 7.
+
 ## Decision and construction
 
 For a finite nondeterministic parity or Rabin automaton on full infinite trees and natural numbers i ≤ j, one algorithm decides whether an equivalent nondeterministic parity automaton exists with priorities in [i,j]. It constructs one on every positive instance. The direction set is finite, nonempty and part of the input. A transition selects one tuple for all children. Rows may be repeated or missing. The largest recurrent priority on each branch must be even. No bound on the number of target states is given.
 
-Theorem 4 compresses refutations of acceptance. For any prescribed cap, a refutation at a sufficiently large cap yields one at the prescribed cap with a computable number of copies per position independent of both caps. Lemma 5 decides whether a single strategy and cost bound suffice in a finite word game. Each outcome may have its own accepting run. This decision statement specializes Colcombet’s Proposition 7.42. Section 6 gives a direct proof and extracts a bound from finite strategy memory.
+Theorem 4 compresses refutations of acceptance. For any prescribed cap, a refutation at a sufficiently large cap yields one at the prescribed cap with a computable number of copies per position independent of both caps. Lemma 5 decides whether a single strategy and cost bound suffice in a finite word game. Each outcome may have its own accepting run. This decision statement specializes Colcombet’s Proposition 7.42. Section 6 gives a direct proof. Each stage stores one product. Entrywise inclusion controls the cost of realizing a profile, and descent in the two-sided ideal order moves a block to a later stage.
 
-The [archived manuscript](https://zenodo.org/records/25762744) contains the uniform decision and construction theorem. This text sharpens the estimates in its proofs and develops separation and running time in Sections 7.3 and 7.4. On explicit parity tables the time upper bounds are fourfold exponential for the index problem and threefold for separation, including construction. Rabin tables add one exponential in each case. With a promised guidable parity input the index bound is threefold exponential, or doubly exponential for a fixed bound on the number of distinct source priorities. A gap remains to EXPTIME-hardness of the general index problem on binary trees for fixed intervals containing an even priority. Our [companion paper on independent counters](https://doi.org/10.5281/zenodo.25757615) builds on the response and word-game arguments. The proof here is independent of that extension.
+The time bounds below include the explicit output. Both inputs to separation use the same alphabet and direction set.
+
+| Explicit tables | Index | Separation |
+| --- | --- | --- |
+| Parity | Fourfold exponential | Threefold exponential |
+| Rabin | Fivefold exponential | Fourfold exponential |
+
+For separation the parity bound still applies if only the positive input is Rabin. With a promised guidable parity presentation the index bound is threefold exponential, or doubly exponential for a fixed bound on the number of distinct source priorities. The general index test is EXPTIME-hard on binary trees for every fixed interval containing an even priority. The upper and lower bounds remain apart in general.
+
+On binary trees the Büchi test for a language and its complement decides weak monadic second-order definability. The complement presentation from the first test can be reused. If one of two languages is given by a nondeterministic Büchi automaton, weak separation reduces to a Büchi separation test with that language on the negative side. For two disjoint Büchi automata a positional direction strategy gives a weak alternating separator with at most the product of their completed state counts.
+
+Our [companion paper on independent counters](https://doi.org/10.5281/zenodo.25757615) builds on the response and word-game arguments. Its boundedness theorem also yields the index and separation tests on binary trees by the Colcombet–Löding reduction. The direct proofs and size bounds here are independent of that extension.
+
+## Revision history
+
+- [December 29, 2026](https://zenodo.org/records/25755158) is the original release date. The [archived formalization](https://zenodo.org/records/25762744) accompanies version 1.0.3.
+- [Version 1.1.0](https://zenodo.org/records/25776852) sharpened the monitor and response estimates and gave separation and explicit time bounds.
+- The 1.2.0 source replaces factorization recognizers by a product test, tightens the bound extracted from a winning strategy, and adds the applications to weak definability and separation in Section 7.5. The main theorem and five numbered statements are unchanged.
 
 ## Formalization
 
 The [archived Lean 4 development](formalization/Parity-lean4-e2e-v103.tar.gz) proves the five numbered statements and the unnumbered main theorem. In `Parity/Uniform.lean`, `Parity.Pipeline.finite_input` takes a finite table, a positive number of directions, either state priorities or a family of Rabin pairs, and ordered natural endpoints. Both a positive decision and success of the constructor are equivalent to feasibility. Every returned table recognizes the original language and uses only priorities in the interval. The construction of the guidable presentation is included.
 
-Lemma 2 is proved at the stated cap 3s + 2. Theorem 4 uses different copy counts and three segments per width increment. Lemma 5 uses a parity test on recurrent returns. An invalid candidate row goes to a rejecting sink. After a positive decision, the formal constructor searches encodings of finite tables. Their type enforces the upper endpoint. The search checks the lower endpoint and both language inclusions. Section 7 instead tests increasing approximants or computes a sufficient cap directly. Both constructions satisfy the same output specification.
+Lemma 2 is proved at the stated cap 3s + 2. Theorem 4 uses different copy counts and three segments per width increment. The archived proof of Lemma 5 recognizes explicit factorizations and uses a parity test on recurrent returns. An invalid candidate row goes to a rejecting sink. After a positive decision, the formal constructor searches encodings of finite tables. Their type enforces the upper endpoint. The search checks the lower endpoint and both language inclusions. Section 7 instead tests increasing approximants or computes a sufficient cap directly. Both constructions satisfy the same output specification.
 
-The sharper estimates, monitor simplifications, separation and elementary time analysis are mathematical arguments outside the recorded Lean proofs. No runtime bound for the formal search is claimed. The general procedures have not been benchmarked.
+The sharper estimates, monitor and word-game simplifications, separation, weak definability and elementary time analysis are mathematical arguments outside the recorded Lean proofs. No runtime bound for the formal search is claimed. The general procedures have not been benchmarked.
 
 ### Source correspondence
 
@@ -35,14 +54,29 @@ python3 -m tarfile --filter data -e formalization/Parity-lean4-e2e-v103.tar.gz b
 python3 -B -W error bundle/verify_artifact.py
 ```
 
-For the historical statement check, download [the archived source](https://zenodo.org/records/25762744/files/main.tex?download=1) as `archived.tex` beside this README. Supply that file to the archive verifier. The two lines printed by the loop should have the same digest.
+For the historical statement check, put [the archived source](https://zenodo.org/records/25762744/files/main.tex?download=1) at `history/archived.tex` in a fresh subdirectory. The bundle checks the historical digest of any `verify.py` beside that file. The present regression program has changed. The following commands compare the six statement blocks byte for byte, allowing their line numbers to differ.
 
 ```sh
-python3 -B -W error bundle/verify_artifact.py archived.tex
-for source in archived.tex main.tex
-do
-  sed -n '44,46p;97,99p;150,152p;183,190p;208,210p;433,442p' "$source" | shasum -a 256
-done
+python3 -B -W error bundle/verify_artifact.py history/archived.tex
+python3 -B -W error - <<'PYTHON'
+from pathlib import Path
+from hashlib import sha256
+import json
+
+record = json.loads(Path("formalization/verification.json").read_text())
+def blocks(source, key, digest):
+    data = Path(source).read_bytes()
+    assert sha256(data).hexdigest() == record[digest]
+    lines = data.splitlines(keepends=True)
+    return [b"".join(lines[a-1:b]) for a, b in
+            (item[key] for item in record["statements"])]
+
+old = blocks("history/archived.tex", "archived_lines", "archived_manuscript_sha256")
+new = blocks("main.tex", "lines", "manuscript_sha256")
+assert old == new and len(new) == 6
+assert sha256(b"".join(new)).hexdigest() == record["statement_blocks_sha256"]
+print(record["statement_blocks_sha256"])
+PYTHON
 ```
 
 The hypotheses in the surrounding text matter. In particular, Lemma 1 concerns the run induced by a guide. See `bundle/SCOPE.md` for the formal assumptions and `bundle/README.md` for replay instructions.
@@ -52,10 +86,10 @@ The hypotheses in the surrounding text matter. In particular, Lemma 1 concerns t
 The standard-library program runs with Python 3.8 or later and assertions enabled.
 
 ```sh
-python3 -B -W error verify.py
+OMP_NUM_THREADS=1 python3 -B -W error verify.py
 ```
 
-It checks small instances of the monitor, paired cycles, the original rank transfers, counter profiles and the failure of a minimum-count projection. It assumes the local rank guarantees and uses the three-segment construction. The matrix checks omit priorities. The program does not implement the decision procedure or certify the new estimates.
+It exercises the monitor on small graphs and paired cycles, checks the two- and three-segment transfers under their local rank assumptions, and exhibits the failure of minimum-count projection. The profile tests check stabilization on small matrices without priorities and legal emissions in generated monoids with priorities. The program does not implement the decision procedure or prove its general bounds.
 
 The bibliography is embedded in the source. To build the PDF with Tectonic, use
 

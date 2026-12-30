@@ -165,19 +165,25 @@ def check_counted():
                 if new != k:
                     assert new == m and m < k
                 assert m <= new + 1
-                if new < n:
-                    assert new + 1 >= m and new + 1 <= n
+                for real in range(k, n + 1):
+                    assert new <= real
+                    if real < n:
+                        assert m <= new + 1 <= real + 1 <= n
+                    if m == n + 1:
+                        assert new == real == n
                 total += 1
             assert retained <= {m - 1, m}
     print("Counted-restart arrivals:", total)
 
 
-# Rank coordinates in order are 0, B, H, U, L_w. 5 stands for infinity.
-# W: waiting body, G: waiting recursive graph. Active components P,Y,Z,S.
-def check_phases():
+# For two segments the secondary body can continue in waiting (R).
+# For three segments either survivor transfers to the waiting body (W).
+# G is the smaller graph in waiting. P,Y,Z,S are the active components.
+def check_phases(carry):
     alpha = 4
+    # The largest value stands for infinity. Equal coordinates are allowed.
     rank = [tuple(reversed(p)) for p in
-            combinations_with_replacement(range(alpha + 2), 5)]
+            combinations_with_replacement(range(alpha + 2), 4 if carry else 5)]
     graph, nodes, switches = set(), set(), set()
     covered = set()
     total = 0
@@ -187,7 +193,8 @@ def check_phases():
         for old in [None] + list(range(alpha)):
             others = {None} if width == 1 else {None} | {(q[1], q[2]) for q in rank}
             for other, r in product(others, rank):
-                v0, vb, vh, vu, vl = r
+                v0, vb, vh, vl = r[0], r[1], r[2], r[-1]
+                vu = r[3]  # The S guarantee is at L_w for two segments.
                 vals = [(vb, vh)] + ([] if other is None else [other])
                 full = len(vals) == width
                 good = full and max(x for x, _ in vals) < alpha
@@ -220,7 +227,9 @@ def check_phases():
                 # using only its numerical contract on the chosen edge.
                 if old is None:
                     pre = {'G': (vb < alpha, v0 < alpha),
-                           'W': (vl < alpha, v0 < alpha)}
+                           'W': ((vh if carry else vl) < alpha, v0 < alpha)}
+                    if carry:
+                        pre['R'] = (vl < alpha, v0 < alpha)
                 else:
                     pre = {'P': (vh <= old, v0 < old),
                            'Y': (vb < old, v0 < old),
@@ -241,15 +250,22 @@ def check_phases():
                             covered.add('drop' if drop else 'start')
                         elif beta is None:
                             if stop:
-                                assert vu < alpha
-                                dst = 'W'
+                                if carry and src == 'S':
+                                    assert not reset and vl <= old
+                                    dst = 'R'
+                                    if vh >= alpha:
+                                        covered.add('no_fresh_entry')
+                                else:
+                                    assert (vb if carry else vu) < alpha
+                                    dst = 'W'
                                 covered.add('retired')
                             elif reset or src == 'G':
                                 assert vb < alpha
                                 assert not reset or v0 < alpha
                                 dst = 'G'
                             else:
-                                dst = 'W'
+                                assert src in ('W', 'R')
+                                dst = src
                         elif src == 'Z':
                             if vh > beta:
                                 assert vb < alpha
@@ -271,8 +287,12 @@ def check_phases():
                         total += 1
     cc = components(nodes, graph)
     assert all(cc[a] != cc[b] for a, b in switches)
-    assert covered == {'end', 'retired', 'start', 'drop', 'shadow'}
-    print("Rank transfers and abstract graph edges:", total, len(graph))
+    expected = {'end', 'retired', 'start', 'drop', 'shadow'}
+    if carry:
+        expected.add('no_fresh_entry')
+    assert covered == expected
+    print("Rank transfers and edges (%d segments):" % (2 if carry else 3),
+          total, len(graph))
 
 
 # Profiles of a counter are 0 = idle, 1 = increment, 2 = reset.
@@ -318,7 +338,7 @@ def check_stabilization():
     checks = 0
     for f, n, start in product(idem, range(3), (0, 1)):
         v = {(start, 0, 0)}
-        for _ in range(2 * (n + 1) + 2):
+        for _ in range(2 * (n + 1)):
             v = {(t, (0 if op == 2 else c + op), max(p, op))
                  for s, c, p in v for t in range(2) for op in range(3)
                  if f[2 * s + t] & (1 << op) and (op != 1 or c < n)}
@@ -328,6 +348,62 @@ def check_stabilization():
             checks += 1
     print("Matrices, idempotents, stable idempotents, path profiles:",
           len(matrices), len(idem), len(stable), checks)
+
+
+def check_emissions():
+    """Test entrywise inclusion and ideal descent with priorities present."""
+    # Edges are (source, destination, priority code, counter operation).
+    # Zero priority code denotes the empty path. Use small generated monoids
+    # so all two-sided ideals can be computed without sparse generators.
+    unit = frozenset([(0, 0, 0, 0), (1, 1, 0, 0)])
+    swap = frozenset([(0, 1, 1, 0), (1, 0, 1, 0)])
+    inc = frozenset([(0, 0, 2, 1), (1, 1, 1, 0)])
+    reset = frozenset([(0, 0, 1, 0), (1, 1, 1, 2)])
+    branch = frozenset([(0, 0, 1, 0), (0, 1, 2, 1), (1, 1, 1, 0)])
+
+    @lru_cache(None)
+    def mul(x, y):
+        return frozenset((s, t, max(p, q), max(a, b))
+                         for s, i, p, a in x for j, t, q, b in y if i == j)
+
+    def sharp(f):
+        good = frozenset(e for e in f if e[0] == e[1] and e[3] != 1)
+        return mul(mul(f, good), f)
+
+    cases = 0
+    for generators in ((swap, inc, reset), (inc, reset, branch), (swap, inc, branch)):
+        monoid = {unit, *generators}
+        while True:
+            more = {mul(x, y) for x, y in product(monoid, repeat=2)}
+            more.update(sharp(x) for x in monoid if mul(x, x) == x)
+            if more <= monoid:
+                break
+            monoid |= more
+        ideals = {x: frozenset(mul(p, b) for p in {mul(a, x) for a in monoid}
+                               for b in monoid) for x in monoid}
+        stable = {}
+        for f in monoid:
+            if mul(f, f) != f:
+                continue
+            g = sharp(f)
+            assert stable.setdefault(ideals[f], g == f) == (g == f)
+            if f == g:
+                continue
+            assert g <= f and ideals[g] < ideals[f]
+            for u, v in product(monoid, repeat=2):
+                x = mul(mul(u, f), v)
+                if ideals[x] == ideals[f]:
+                    y = mul(mul(u, g), v)
+                    assert y <= x and ideals[y] < ideals[x]
+                    cases += 1
+        # Two members of a class without idempotents cannot have
+        # their product in that same class.
+        for x, y in product(monoid, repeat=2):
+            if ideals[x] not in stable and ideals[x] == ideals[y]:
+                assert ideals[mul(x, y)] != ideals[x]
+        mul.cache_clear()
+    assert cases
+    print("Emissions in generated profile monoids:", cases)
 
 
 def check_merge_example():
@@ -398,7 +474,9 @@ def check_guided_cycles():
     for b, d in ((1, 2), (1, 3), (1, 4), (2, 2), (2, 3), (2, 4)):
         letters = list(product(range(5), range(b, d + 1)))
         for period in range(1, 4):
-            cap = 3 * period + 2
+            # Take the phase as the paired state. Within one invocation
+            # no marked phase can recur on these accepting cycles.
+            cap = period - 1
             for word in product(letters, repeat=period):
                 if any(max(coordinate) % 2 for coordinate in zip(*word)):
                     continue
@@ -418,8 +496,10 @@ def main():
     check_soundness()
     check_guided_cycles()
     check_counted()
-    check_phases()
+    check_phases(carry=True)
+    check_phases(carry=False)
     check_stabilization()
+    check_emissions()
     check_merge_example()
     print("PASS: finite checks only. The unbounded inductions are mathematical.")
 

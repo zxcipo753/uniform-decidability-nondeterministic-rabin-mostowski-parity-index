@@ -1,7 +1,7 @@
 {
   "kind": "Statement correspondence to an immutable formalization archive",
-  "manuscript_sha256": "95a2e8654dbdac93e0ff164de693e823d42c4f085a8ff109f059fc9634b73b1f",
-  "verifier_sha256": "4ff2d2e863a7673e54c7dc14fa3724cd6f050690b42639bcce86efaa0b038da4",
+  "manuscript_sha256": "c233415c94ecb61ac9150ea2f73c1a5b616661c1b9cf152102fc624315c6fa7e",
+  "verifier_sha256": "0db1ca38855bb3cc05f6c2cc84992dd6cd17a21681d0ed50e31e5efc3162e34b",
   "archive_filename": "Parity-lean4-e2e-v103.tar.gz",
   "archive_sha256": "b02ca259bf7445fb3dbf4c6eaac4cc24f0c93c6937c150575be1efc11d19f15f",
   "archive_url": "https://zenodo.org/records/25762744/files/Parity-lean4-e2e-v103.tar.gz?download=1",
@@ -9,83 +9,114 @@
   "archived_manuscript_sha256": "0e2f1a78bc67cbe084839dd0121fe14ab7c3f2e3a1b7e6f9243148443fa8a573",
   "recorded_replay_manuscript_sha256": "9ea8b15447c9b41f262a7942e85eb538238c6cfd9d83cfdfc71befc36cc76c82",
   "printed_signatures_sha256": "ff7fd84ede60aa648e3b33fa7f1301e752e8308c441bb51d5210913b8f761ca4",
-  "comparison": "Concatenate the inclusive one-based line ranges below in order, keeping original line endings. Both sources give the same digest.",
+  "comparison": "Use lines for this manuscript and archived_lines for the archived manuscript. Concatenate each set of one-based inclusive ranges in order, preserving line endings. Both sources give the same statement digest.",
   "statement_blocks_sha256": "f94f803baf25d085b4775dbd13f1a9f3d65ed9b1a06f1e1ff739168082c185da",
   "statements": [
     {
       "label": "main",
       "lines": [
-        44,
-        46
+        43,
+        45
       ],
       "roots": [
         "Parity.Pipeline.uniform_index",
         "Parity.Pipeline.finite_input"
-      ]
+      ],
+      "archived_lines": [
+        44,
+        46
+      ],
+      "sha256": "6b8a2f38960b4818e53b00fe261ac4d905a50a9656cb89df622d6205cad3e0c7"
     },
     {
       "label": "lem:pump",
       "lines": [
-        97,
-        99
+        102,
+        104
       ],
       "roots": [
         "Parity.simultaneous_pumping"
-      ]
+      ],
+      "archived_lines": [
+        97,
+        99
+      ],
+      "sha256": "3e5dbf298ede7aba1b5ddc496f0c0f4f6abe1ef09771504e4b5f2b68ba4fe3a1"
     },
     {
       "label": "lem:monitor",
       "lines": [
-        150,
-        152
+        155,
+        157
       ],
       "roots": [
         "Parity.monitor_sound",
         "Parity.monitor_complete"
-      ]
+      ],
+      "archived_lines": [
+        150,
+        152
+      ],
+      "sha256": "8466cda0ae4c5ff6134048ae50cec8068b3245d6ba194c58d40b74291fd5aab5"
     },
     {
       "label": "cor:approx",
       "lines": [
-        183,
-        190
+        188,
+        195
       ],
       "roots": [
         "Parity.approx_increasing",
         "Parity.approx_sub",
         "Parity.approx_feasible"
-      ]
+      ],
+      "archived_lines": [
+        183,
+        190
+      ],
+      "sha256": "5c0caa80552727d855d2bb7662e0c4925ef6de6078c68f063a55880cb6086d52"
     },
     {
       "label": "thm:width",
       "lines": [
-        208,
-        210
+        213,
+        215
       ],
       "roots": [
         "Parity.response_width"
-      ]
+      ],
+      "archived_lines": [
+        208,
+        210
+      ],
+      "sha256": "6327b5ac383c42a0a8f58dc2fc3db7ddb58a2612ecf57aea7ef807f0382922db"
     },
     {
       "label": "lem:word",
       "lines": [
-        433,
-        442
+        438,
+        447
       ],
       "roots": [
         "Parity.Pipeline.word_decision",
         "Parity.Pipeline.turn_decision"
-      ]
+      ],
+      "archived_lines": [
+        433,
+        442
+      ],
+      "sha256": "78f8bce13d39f34f685b6711ad091c83f728789ae8b872985115755dedd6c709"
     }
   ],
-  "scope": "The five numbered statements and the main theorem. Lemma 1 requires a guided pair. The formal constructor searches encodings and checks two inclusions.",
+  "scope": "The archive proves all five numbered results and the unnumbered main theorem. Lemma 1 concerns a guided pair. The formal constructor searches encodings and checks both inclusions. The statement comparison does not certify changes to proofs or to the surrounding text.",
   "outside_recorded_proofs": [
-    "Improved numerical bounds and their proof variants",
-    "Monitor simplifications",
-    "Separation",
+    "Sharper numerical bounds and their proof variants",
+    "Simplified monitor and product-based emission rule",
+    "Separation and weak monadic second-order definability",
     "Elementary running time and fine-grained complexity comparisons"
   ],
   "archive_accepts_current_full_source": false,
   "new_kernel_replay": false,
-  "verifier_filename": "verify.py"
+  "verifier_filename": "verify.py",
+  "archived_verifier_sha256": "4ff2d2e863a7673e54c7dc14fa3724cd6f050690b42639bcce86efaa0b038da4"
 }

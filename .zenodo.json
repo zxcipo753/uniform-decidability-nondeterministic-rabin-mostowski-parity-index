@@ -13,7 +13,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "We decide whether an explicit nondeterministic parity or Rabin tree automaton has an equivalent nondeterministic parity automaton with priorities in a given finite interval, and construct a witness whenever one exists. The endpoints and the finite nonempty direction set are part of the input. The proof compresses refutations at a sufficiently large counter cap into bounded-width replies at a prescribed cap. A finite game on words then decides whether one strategy and one cost bound suffice. We also decide separation of two regular tree languages by such automata. On explicit parity tables the time upper bounds are fourfold exponential for the index test and threefold for separation, including construction. Rabin input adds one exponential in each bound. The archived Lean 4 development proves the five numbered statements and the main decision and construction theorem. The sharper quantitative estimates, separation and running-time analysis are outside the recorded formalization.",
+  "description": "Given a nondeterministic parity or Rabin automaton on full infinite trees and a finite interval of priorities, we decide whether an equivalent nondeterministic parity automaton exists in that interval and construct a witness on positive instances. The ordered endpoints and the finite nonempty set of directions are part of the input. We compress refutations at a large counter bound into bounded-width replies at a prescribed bound. A game on words then tests for a common bound using one product of path profiles per stage. For explicit parity tables the time upper bounds are fourfold exponential for the index test and threefold for separation, including construction. Rabin input adds at most one exponential. On binary trees we also decide weak monadic second-order definability by applying the Büchi test to the language and its complement. The archived Lean 4 development proves the main decision and construction theorem and the five numbered results. The quantitative refinements, separation, weak definability and time bounds are outside the recorded formalization.",
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.25755157",
@@ -34,5 +34,5 @@
       "type": "ContactPerson"
     }
   ],
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
