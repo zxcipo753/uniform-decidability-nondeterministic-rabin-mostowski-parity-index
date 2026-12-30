@@ -1,0 +1,91 @@
+{
+  "kind": "Statement correspondence to an immutable formalization archive",
+  "manuscript_sha256": "95a2e8654dbdac93e0ff164de693e823d42c4f085a8ff109f059fc9634b73b1f",
+  "verifier_sha256": "4ff2d2e863a7673e54c7dc14fa3724cd6f050690b42639bcce86efaa0b038da4",
+  "archive_filename": "Parity-lean4-e2e-v103.tar.gz",
+  "archive_sha256": "b02ca259bf7445fb3dbf4c6eaac4cc24f0c93c6937c150575be1efc11d19f15f",
+  "archive_url": "https://zenodo.org/records/25762744/files/Parity-lean4-e2e-v103.tar.gz?download=1",
+  "archived_manuscript_url": "https://zenodo.org/records/25762744/files/main.tex?download=1",
+  "archived_manuscript_sha256": "0e2f1a78bc67cbe084839dd0121fe14ab7c3f2e3a1b7e6f9243148443fa8a573",
+  "recorded_replay_manuscript_sha256": "9ea8b15447c9b41f262a7942e85eb538238c6cfd9d83cfdfc71befc36cc76c82",
+  "printed_signatures_sha256": "ff7fd84ede60aa648e3b33fa7f1301e752e8308c441bb51d5210913b8f761ca4",
+  "comparison": "Concatenate the inclusive one-based line ranges below in order, keeping original line endings. Both sources give the same digest.",
+  "statement_blocks_sha256": "f94f803baf25d085b4775dbd13f1a9f3d65ed9b1a06f1e1ff739168082c185da",
+  "statements": [
+    {
+      "label": "main",
+      "lines": [
+        44,
+        46
+      ],
+      "roots": [
+        "Parity.Pipeline.uniform_index",
+        "Parity.Pipeline.finite_input"
+      ]
+    },
+    {
+      "label": "lem:pump",
+      "lines": [
+        97,
+        99
+      ],
+      "roots": [
+        "Parity.simultaneous_pumping"
+      ]
+    },
+    {
+      "label": "lem:monitor",
+      "lines": [
+        150,
+        152
+      ],
+      "roots": [
+        "Parity.monitor_sound",
+        "Parity.monitor_complete"
+      ]
+    },
+    {
+      "label": "cor:approx",
+      "lines": [
+        183,
+        190
+      ],
+      "roots": [
+        "Parity.approx_increasing",
+        "Parity.approx_sub",
+        "Parity.approx_feasible"
+      ]
+    },
+    {
+      "label": "thm:width",
+      "lines": [
+        208,
+        210
+      ],
+      "roots": [
+        "Parity.response_width"
+      ]
+    },
+    {
+      "label": "lem:word",
+      "lines": [
+        433,
+        442
+      ],
+      "roots": [
+        "Parity.Pipeline.word_decision",
+        "Parity.Pipeline.turn_decision"
+      ]
+    }
+  ],
+  "scope": "The five numbered statements and the main theorem. Lemma 1 requires a guided pair. The formal constructor searches encodings and checks two inclusions.",
+  "outside_recorded_proofs": [
+    "Improved numerical bounds and their proof variants",
+    "Monitor simplifications",
+    "Separation",
+    "Elementary running time and fine-grained complexity comparisons"
+  ],
+  "archive_accepts_current_full_source": false,
+  "new_kernel_replay": false,
+  "verifier_filename": "verify.py"
+}

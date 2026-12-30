@@ -13,9 +13,13 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "Given a regular language of infinite trees and a finite interval of priorities, we decide whether a nondeterministic parity tree automaton with priorities in that interval recognizes the language. The algorithm is uniform in the input automaton and both endpoints. Starting from a guidable presentation, we construct a sequence of approximating automata with nested counters. Feasibility means that one counter bound suffices to accept every tree in the language. We prove that if acceptance can be refuted at a sufficiently large bound, then at a prescribed smaller bound the refuting player needs only a computable number of copies per position, independent of both bounds. This reduces the remaining quantifier to a finite game on words in which each outcome may have its own accepting run. A construction with finite monoids and factorization forests decides whether one cost bound suffices for all outcomes. The Lean 4 formalization proves all five numbered results and the main theorem on uniform decision and witness construction for finite parity or Rabin tree automata.",
-  "version": "1.0.3",
+  "description": "We decide whether an explicit nondeterministic parity or Rabin tree automaton has an equivalent nondeterministic parity automaton with priorities in a given finite interval, and construct a witness whenever one exists. The endpoints and the finite nonempty direction set are part of the input. The proof compresses refutations at a sufficiently large counter cap into bounded-width replies at a prescribed cap. A finite game on words then decides whether one strategy and one cost bound suffice. We also decide separation of two regular tree languages by such automata. On explicit parity tables the time upper bounds are fourfold exponential for the index test and threefold for separation, including construction. Rabin input adds one exponential in each bound. The archived Lean 4 development proves the five numbered statements and the main decision and construction theorem. The sharper quantitative estimates, separation and running-time analysis are outside the recorded formalization.",
   "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25755157",
+      "relation": "isVersionOf",
+      "scheme": "doi"
+    },
     {
       "identifier": "https://github.com/zxcipo753/uniform-decidability-nondeterministic-rabin-mostowski-parity-index",
       "relation": "isSupplementTo",
@@ -29,5 +33,6 @@
       "orcid": "0009-0009-2486-2485",
       "type": "ContactPerson"
     }
-  ]
+  ],
+  "version": "1.1.0"
 }
