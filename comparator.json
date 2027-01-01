@@ -1,0 +1,17 @@
+{
+  "challenge_module": "ParityChallenge",
+  "solution_module": "ParitySolution",
+  "theorem_names": [
+    "Parity.Pipeline.uniform_decision",
+    "Parity.Pipeline.parity_decision",
+    "Parity.simultaneous_pumping",
+    "Parity.monitor_sound",
+    "Parity.monitor_complete",
+    "Parity.response_width"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

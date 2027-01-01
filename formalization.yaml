@@ -1,0 +1,74 @@
+version: v0.4
+project:
+  name: "The Nondeterministic Rabin–Mostowski Index Problem on Infinite Trees Is Decidable"
+  description: "Given a nondeterministic parity or Rabin automaton on full infinite ordered trees over any finite nonempty set of directions and any valid finite interval [b, d] of natural priorities with b <= d, Parity.Pipeline.uniform_decision and parity_decision decide whether the recognized tree language admits an equivalent nondeterministic parity automaton using priorities in [b, d] (∀ (bd : b <= d), decision b d A = true <-> Feasible (language A) b d). ParityChallenge also exposes simultaneous branch pumping, monitor soundness and completeness, and fixed-cap response width bounds."
+  url: https://github.com/zxcipo753/uniform-decidability-nondeterministic-rabin-mostowski-parity-index
+  authors:
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+    - name: Peiwei Wu
+  responsible_maintainers:
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+  corresponding_author: Qian Peng
+  contact: qianpeng@student.unimelb.edu.au
+  license: MIT
+  license_note: "MIT covers this Lean 4 repository snapshot; the Zenodo preprint retains Creative Commons Attribution 4.0 International (CC BY 4.0)."
+
+classification:
+  arxiv: [cs.FL, cs.LO, math.LO]
+  msc2020: ["03D05", "68Q45", "68Q70"]
+
+sources:
+  - type: paper
+    title: "The Nondeterministic Rabin–Mostowski Index Problem on Infinite Trees Is Decidable"
+    authors: [Qian Peng, Peiwei Wu]
+    id: "doi:10.5281/zenodo.25795657"
+    location: "Zenodo v1.2.1, 29 December 2026"
+    relationship: formalizes
+    author_endorsement: participated
+    license: CC-BY-4.0
+    note: "Concept DOI 10.5281/zenodo.25755157. Upstream manuscript main.tex at repository https://github.com/zxcipo753/uniform-decidability-nondeterministic-rabin-mostowski-parity-index commit 486e5d44b44f4bf4f91b32928f8b88aa1378ec86; this Palomar submission snapshot packages standalone ParityChallenge.lean alongside Parity/ and ParitySolution.lean (explicit choice_pos proof in ParityChallenge matches the archived mathematical declaration)."
+  - type: paper
+    title: "The non-deterministic Mostowski hierarchy and distance-parity automata"
+    authors: [Thomas Colcombet, Christof Löding]
+    id: "doi:10.1007/978-3-540-70583-3_33"
+    location: "ICALP 2008, Part II, LNCS 5126"
+    relationship: background
+    note: "Cost-function and distance-parity reduction for nondeterministic tree-automaton index."
+  - type: paper
+    title: "Deciding nondeterministic hierarchy of deterministic tree automata"
+    authors: [Damian Niwiński, Igor Walukiewicz]
+    id: "doi:10.1016/j.entcs.2004.05.015"
+    location: "ENTCS 123, 2005"
+    relationship: background
+    note: "Earlier index decidability for deterministic tree automata."
+  - type: paper
+    title: "Using games and universal trees to characterise the nondeterministic index of tree languages"
+    authors: [Olivier Idir, Karoliina Lehtinen]
+    id: "doi:10.4230/LIPIcs.ICALP.2025.160"
+    location: "ICALP 2025, LIPIcs 334"
+    relationship: background
+    note: "Game and universal-tree characterization of nondeterministic parity index."
+
+automation:
+  methods:
+    - method: agent
+      tool_setup: Antigravity
+    - method: agent
+      tool_setup: Codex
+  notes: "Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting."
+
+review:
+  status: agent-reviewed
+  notes: "Compiled and checked on Linux Lean 4.35.0 via lake --wfail build, lake comparator comparator.json, and con-ron --verified, alongside an independent editorial pre-audit against the cited manuscript and formalization metadata contract prior to remote branch publication."
+
+scope:
+  included: "ParityChallenge declares six targets matching the manuscript's uniform index decision, pumping, monitor, and response-width theorems: Parity.Pipeline.uniform_decision (Rabin or parity inputs with b <= d), Parity.Pipeline.parity_decision (parity inputs with b <= d), Parity.simultaneous_pumping (Lemma 1), Parity.monitor_sound (Lemma 2 soundness), Parity.monitor_complete (Lemma 2 completeness), and Parity.response_width (Theorem 4). Auxiliary bit-encoding, choice positivity, table-spec, and inspection bounds used inside the decision pipeline definitions are proved inside ParityChallenge."
+  conventions: "All decision statements explicitly require b <= d (bd : b <= d) and nonempty finite direction sets; lists of directions store the newest move first. Feasible L b d asserts exact language equality with a finite-state nondeterministic parity tree automaton of unrestricted finite size using priorities in [b, d]. Rabin inputs reject if no acceptance pairs exist and allow dummy priority annotations. In Lemma 2 (monitor_complete), h bounds source priorities from above and outputs live in [0, 3s+2]. In Theorem 4 (response_width), ordinary moves and consuming addresses sit in a while flags stay in Offer; reply types are padded to be nonempty, none wins for Defender and an empty permitted list loses under trueGuard, and Formed sums/restarts use product width and (6K)^w / max(n, 3w(F+1)) bounds. On rejection arms, transitions allow arbitrary counter operations (existential acceptance is preserved since replacing operations by idle only decreases counter cost). ParityChallenge.lean imports Mathlib only while the full proofs (matching choice_pos mathematically with explicit bounds) live in Parity/ and ParitySolution.lean."
+  excluded: "Constructive witness synthesis (Parity.Pipeline.construct, uniform_index, and finite_input, which apply Encodable.choose to parity_decision and witness_exists inside findTarget), Corollary 3 (monotonicity, containment, and uniform approximation equivalence), Lemma 5 (∃ bound ∃ strategy ∀ plays ∃ accepting run, turn_decision, word_decision), all remaining unnumbered claims/propositions/examples (guidability, fresh simulation, segment/residence claims, two game implications, and the word-game derivation), and paper-only complexity/bound results (sharper s-1 monitor/width estimates, deletion test, quadratic and linear bounds, separation variants, weak definability, runtime upper bounds, and EXPTIME-hardness) remain outside comparator targets (proved results from the archive reside in Parity / ParitySolution)."
+  permitted_axioms: [propext, Quot.sound, Classical.choice]
+
+known_gaps:
+  - "ParityChallenge declares decision equivalence (with explicit b <= d) and core pumping/monitor/width theorems; terminating witness synthesis (construct, uniform_index, finite_input via Encodable.choose), Corollary 3, and Lemma 5 stay in ParitySolution / Parity."
+  - "Paper-only sharper monitor/width constants, runtime complexity upper bounds, EXPTIME-hardness, and deterministic-to-nondeterministic witness distinctions lie outside this Comparator interface."
