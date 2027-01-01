@@ -1,11 +1,12 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=29mm,top=26mm,bottom=28mm,footskip=13mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
-\usepackage{unicode-math}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \AtBeginDocument{\renewcommand{\setminus}{\mathbin{\backslash}}}
 \usepackage[hidelinks,unicode]{hyperref}
 \hypersetup{
-  pdftitle={The Nondeterministic Rabin–Mostowski Index Problem on Infinite Trees Is Decidable},
+  pdftitle={The Nondeterministic Rabin--Mostowski Index Problem on Infinite Trees Is Decidable},
   pdfauthor={Qian Peng and Peiwei Wu},
   pdfsubject={Automata on infinite trees and games with counters}}
 \newtheorem*{mainthm}{Main theorem}
@@ -36,13 +37,11 @@ Index Problem on Infinite Trees Is Decidable}
 \maketitle
 
 \begin{abstract}
-\begin{abstract}
 Given a nondeterministic parity or Rabin automaton on full infinite trees, we decide whether an equivalent nondeterministic parity automaton exists whose priorities lie in a prescribed interval. The interval and the finite nonempty set of directions are part of the input. Whenever such an automaton exists, we construct one without assuming a bound on its size.
 
 Colcombet and L\"oding reduced the problem to finding a single cost bound valid on every tree in the language. Successive tests of individual bounds give no stopping rule on negative instances. We show that a strategy refuting acceptance at a sufficiently large bound can be compressed on the same tree to refute a prescribed smaller bound, using a computable number of copies per position independent of both bounds. This yields a game on a finite arena in which one strategy and one bound must work for every infinite word produced, although the accepting run may depend on the word.
 
 For explicit transition tables, decision and witness construction take at most fourfold exponential time for parity input and fivefold exponential time for Rabin input. Decision is EXPTIME-hard even for two directions and an explicitly listed nonempty alphabet. The optimal decision complexity remains open in general.
-\end{abstract}
 \end{abstract}
 
 \section{Introduction}
