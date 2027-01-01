@@ -1,8 +1,5 @@
 {
-  "title": "Uniform Decidability of the Nondeterministic Rabin–Mostowski Parity Index Problem for Regular Languages of Infinite Trees",
-  "upload_type": "publication",
-  "publication_type": "preprint",
-  "publication_date": "2026-12-29",
+  "title": "The Nondeterministic Rabin–Mostowski Index Problem on Infinite Trees Is Decidable",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -13,7 +10,20 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "Given a nondeterministic parity or Rabin automaton on full infinite trees and a finite interval of priorities, we decide whether an equivalent nondeterministic parity automaton exists in that interval and construct a witness on positive instances. The ordered endpoints and the finite nonempty set of directions are part of the input. We compress refutations at a large counter bound into bounded-width replies at a prescribed bound. A game on words then tests for a common bound using one product of path profiles per stage. For explicit parity tables the time upper bounds are fourfold exponential for the index test and threefold for separation, including construction. Rabin input adds at most one exponential. On binary trees we also decide weak monadic second-order definability by applying the Büchi test to the language and its complement. The archived Lean 4 development proves the main decision and construction theorem and the five numbered results. The quantitative refinements, separation, weak definability and time bounds are outside the recorded formalization.",
+  "version": "1.2.1",
+  "publication_date": "2026-12-29",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "description": "First released on 2026-12-29 under the title \"Uniform Decidability of the Nondeterministic Rabin–Mostowski Parity Index Problem for Regular Languages of Infinite Trees\" (v1 DOI: 10.5281/zenodo.25755158); Given a nondeterministic parity or Rabin automaton on full infinite trees, we decide whether an equivalent nondeterministic parity automaton exists whose priorities lie in a prescribed interval. The interval and the finite nonempty set of directions are part of the input. Whenever such an automaton exists, we construct one without assuming a bound on its size. Colcombet and Löding reduced the problem to finding a single cost bound valid on every tree in the language. Successive tests of individual bounds give no stopping rule on negative instances. We show that a strategy refuting acceptance at a sufficiently large bound can be compressed on the same tree to refute a prescribed smaller bound, using a computable number of copies per position independent of both bounds. This yields a game on a finite arena in which one strategy and one bound must work for every infinite word produced, although the accepting run may depend on the word. For explicit transition tables, decision and witness construction take at most fourfold exponential time for parity input and fivefold exponential time for Rabin input. Decision is EXPTIME-hard even for two directions and an explicitly listed nonempty alphabet. The optimal decision complexity remains open in general. A companion Lean 4 archive formalizes the main theorem and the five numbered results.",
+  "keywords": [
+    "tree automata",
+    "Rabin–Mostowski index",
+    "parity games",
+    "regular tree languages",
+    "decidability"
+  ],
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.25755157",
@@ -21,18 +31,14 @@
       "scheme": "doi"
     },
     {
+      "identifier": "10.5281/zenodo.25776852",
+      "relation": "isNewVersionOf",
+      "scheme": "doi"
+    },
+    {
       "identifier": "https://github.com/zxcipo753/uniform-decidability-nondeterministic-rabin-mostowski-parity-index",
-      "relation": "isSupplementTo",
+      "relation": "isSupplementedBy",
       "scheme": "url"
     }
-  ],
-  "license": "cc-by-4.0",
-  "contributors": [
-    {
-      "name": "Peng, Qian",
-      "orcid": "0009-0009-2486-2485",
-      "type": "ContactPerson"
-    }
-  ],
-  "version": "1.2.0"
+  ]
 }
